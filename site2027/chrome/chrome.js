@@ -7,6 +7,21 @@
   window.__mxcChrome = true;
   if (window.self !== window.top) { html.classList.remove("mxc-on"); return; }
 
+  // neutralize the older page-chrome injection (html.mx-on rules) wherever it still lives
+  function killOld() {
+    if (!html.classList.contains("mxc-on") || d.getElementById("mxsg-root")) return;
+    var st = d.querySelectorAll("style");
+    for (var i = 0; i < st.length; i++) {
+      var t = st[i].textContent || "";
+      if (!st[i].closest(".mxp,.mx-share,.sqs-block-code") && (t.indexOf("html.mx-on") > -1 || t.indexOf(".mx-hdr") > -1) && t.indexOf("mxc-on") === -1) st[i].disabled = true;
+    }
+    if (html.classList.contains("mx-on")) html.classList.remove("mx-on");
+  }
+  killOld();
+  if (window.MutationObserver) new MutationObserver(killOld).observe(html, { attributes: true, attributeFilter: ["class"] });
+  d.addEventListener("DOMContentLoaded", killOld);
+  window.addEventListener("load", killOld);
+
   var SITE = "https://www.momentumxsg.com";
   var LOGO = "https://cdn.jsdelivr.net/gh/MXSG26/mxsg26.github.io@b739eaf44070de132062bb9872bc6c94f9392b24/site2027/assets/logo_w.webp";
   var MARK = '<span class="x-mark" aria-hidden="true"><span class="x-mark__top">MOMENTUM<em>X</em></span><span class="x-mark__sub">STRATEGY GROUP</span></span>';
