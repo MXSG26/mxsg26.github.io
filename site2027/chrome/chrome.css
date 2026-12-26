@@ -395,3 +395,5 @@ html.mxc-on:not(.mxsg-on) .mx-share :is(.mx-share__copy, .mx-share__brief):hover
 @media (max-width: 860px) { .mxc .x-foot__grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .mxc .x-foot__grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .mxc *, html.mxc-on #page article.blog-item { transition: none !important; } }
+
+@media (min-width: 1081px) and (max-width: 1320px) { .mxc .x-links a { padding: 0 8px !important; font-size: 13.5px !important; } }

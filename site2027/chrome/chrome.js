@@ -42,6 +42,7 @@
             '<a href="' + SITE + '/#approach">Approach</a>' +
             '<a href="' + SITE + '/desk" data-mxc-sec="desk">Intelligence Desk</a>' +
             '<a href="' + SITE + '/#about">About</a>' +
+            '<a href="' + SITE + '/client-portal" data-mxc-sec="client-portal">Client Portal</a>' +
             '<a href="' + SITE + '/contact" data-mxc-sec="contact">Contact</a>' +
           '</nav>' +
           '<a class="x-btn x-btn--blue x-nav__cta" href="' + SITE + '/contact">Request a Briefing</a>' +
