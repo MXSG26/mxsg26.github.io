@@ -671,3 +671,8 @@ html.mxsg-on .fe-block:has(#mxsg-root) { grid-area: auto !important; position: s
 /* hide prior site-wide injected header, status bar and footer on the embed page */
 html.mxsg-on .mx-sb, html.mxsg-on .mx-hdr, html.mxsg-on .mx-ftr, html.mxsg-on .header-announcement-bar-wrapper { display: none !important; }
 html.mxsg-on body { padding-top: 0 !important; }
+
+/* empty-state box beside the risk map: align text inside the dashed frame */
+#mxsg-root .x-wempty { margin: 0 !important; display: flex; align-items: center; justify-content: center; text-align: center; box-sizing: border-box; min-height: 220px; height: 100%; padding: 24px 22px !important; line-height: 1.5; text-indent: 0; }
+@media (max-width: 860px) { #mxsg-root .x-wempty { display: none; } }
+#mxsg-root .x-wcard:not([hidden]) + .x-wempty { display: none !important; }
