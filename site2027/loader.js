@@ -15,7 +15,7 @@
   // hide the theme header and footer right away, before the stylesheet arrives
   var pre = d.createElement("style");
   pre.id = "mxsg-pre";
-  pre.textContent = "html.mxsg-on #header,html.mxsg-on header.header,html.mxsg-on .Header,html.mxsg-on #footer-sections,html.mxsg-on footer.Footer{display:none!important}" +
+  pre.textContent = "html.mxsg-on #header,html.mxsg-on header.header,html.mxsg-on .Header,html.mxsg-on #footer-sections,html.mxsg-on footer.Footer,html.mxsg-on .mx-sb,html.mxsg-on .mx-hdr,html.mxsg-on .mx-ftr,html.mxsg-on .header-announcement-bar-wrapper{display:none!important}html.mxsg-on body{padding-top:0!important}" +
     "#mxsg-root{display:block;min-height:100vh;background:#0A0F1C}";
   head.appendChild(pre);
 
