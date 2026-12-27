@@ -158,3 +158,21 @@
 
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", mount); else mount();
 })();
+
+/* MXSG public email swap (Dec 2026): native page links to info@ */
+(function(){
+  var OLD='mike.mees@momentumxsg.com', NEW='info@momentumxsg.com';
+  function swap(){
+    try{
+      document.querySelectorAll('a[href*="'+OLD+'"]').forEach(function(a){
+        a.setAttribute('href', a.getAttribute('href').split(OLD).join(NEW));
+        if (a.textContent.indexOf(OLD) > -1) a.textContent = a.textContent.split(OLD).join(NEW);
+      });
+      var w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+      while((n=w.nextNode())){ if(n.nodeValue.indexOf(OLD)>-1) n.nodeValue=n.nodeValue.split(OLD).join(NEW); }
+    }catch(e){}
+  }
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',swap);}else{swap();}
+  window.addEventListener('load',swap);
+  setTimeout(swap,1500);
+})();
