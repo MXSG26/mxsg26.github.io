@@ -73,7 +73,7 @@
             '</ul></div>' +
             '<div><h3>Contact</h3><ul>' +
               '<li><span>Bismarck, North Dakota</span></li>' +
-              '<li><a href="mailto:mike.mees@momentumxsg.com">mike.mees@momentumxsg.com</a></li>' +
+              '<li><a href="mailto:info@momentumxsg.com">info@momentumxsg.com</a></li>' +
               '<li><a href="https://www.linkedin.com/company/momentumxsg/" target="_blank" rel="noopener">LinkedIn</a></li>' +
               '<li><a href="' + SITE + '/contact">Contact form</a></li>' +
             '</ul></div>' +
