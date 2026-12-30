@@ -752,7 +752,7 @@ html.mxsg-on body { padding-top: 0 !important; }
 #mxsg-root .x-tip__b {
   position: absolute; left: 50%; bottom: calc(100% + 10px); z-index: 20; width: max-content; max-width: min(260px, 78vw);
   transform: translate(calc(-50% + var(--tx, 0px)), 4px); padding: 10px 12px; border-radius: 12px;
-  background: rgba(15,23,41,.92); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(15,23,41,.97); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid rgba(94,200,255,.3); box-shadow: 0 14px 32px rgba(0,0,0,.45);
   font-size: 13px; font-weight: 400; line-height: 1.45; color: #c4ccda; text-align: left; white-space: normal; letter-spacing: 0;
   visibility: hidden; opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s var(--ease-out), visibility 0s .16s;
@@ -781,3 +781,4 @@ html.mxsg-on body { padding-top: 0 !important; }
   #mxsg-root .x-samples figure[data-pos="0"]:hover .x-face--front { visibility: hidden; }
   #mxsg-root .x-samples figure[data-pos="0"]:hover .x-face--back { transform: none; }
 }
+#mxsg-root .x-points > li { overflow: visible; }
