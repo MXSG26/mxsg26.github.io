@@ -6,6 +6,7 @@
   var d = document, me = d.currentScript;
   if (!me) { var all = d.getElementsByTagName("script"); for (var i = all.length - 1; i >= 0; i--) if (/site2027[\w-]*\/loader\.js/.test(all[i].src)) { me = all[i]; break; } }
   var BASE = me.src.replace(/loader\.js(\?.*)?$/, "");
+  window.__mxsgBase = BASE; // mxsg.js loads data/ files relative to the bundle
   var V = "";
   var root = d.getElementById("mxsg-root");
   if (!root) { root = d.createElement("div"); root.id = "mxsg-root"; me.parentNode.insertBefore(root, me); }

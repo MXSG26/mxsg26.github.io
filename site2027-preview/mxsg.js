@@ -745,7 +745,7 @@
 
   // cursor-following spotlight on card panels (skipped where there is no hover)
   if (!mm("(hover: none)")) {
-    var SPOT = ".x-svc, .x-stat, .x-ind > li, .x-dom > li, .x-points > li, .x-art, .x-rx__card, .x-quiz, .x-sum, .x-wcard, .x-proof .x-glass";
+    var SPOT = ".x-svc, .x-stat, .x-ind > li, .x-dom > li, .x-points > li, .x-art, .x-rx__card, .x-quiz, .x-sum, .x-wcard, .x-proof .x-glass, .x-adv__card, .x-adv__pick, .x-snap";
     var pend = null, raf = 0;
     root.addEventListener("pointermove", function (e) {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
@@ -847,5 +847,334 @@
   document.addEventListener("click", function (e) {
     if (e.target.closest && e.target.closest(".x-tip")) return;
     tips.forEach(function (t) { t.classList.remove("is-open"); });
+  });
+})();
+
+/* Preview 2027: global advisory map (U.S. State Department levels) and the Trip Risk Snapshot */
+(function () {
+  if (window.__mxsgAdv) return;
+  var sec = document.getElementById("advisories");
+  if (!sec) return;
+  window.__mxsgAdv = true;
+  var me = document.currentScript;
+  var BASE = window.__mxsgBase || (me && me.src ? me.src.replace(/mxsg\.js(\?.*)?$/, "") : "");
+  var GEO_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
+  var OFFICIAL = "https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html";
+  var LABEL = { 1: "Exercise Normal Precautions", 2: "Exercise Increased Caution", 3: "Reconsider Travel", 4: "Do Not Travel" };
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function fmtDay(iso) { // "2026-12-28" to "Dec 28, 2026" without time zone shifts
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); if (!m) return "";
+    return MON[+m[2] - 1] + " " + (+m[3]) + ", " + m[1];
+  }
+  function norm(s) { return (s || "").normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\u2019']/g, "'").replace(/^the\s+/, "").trim() : String(s).toLowerCase(); }
+  function lvText(r) { return "Level " + r.level + ": " + (r.label || LABEL[r.level]); }
+  function band(node, lv, text) {
+    node.querySelector("i").className = "x-lv" + lv;
+    node.querySelector("em").textContent = text;
+    node.style.borderColor = "var(--lv" + lv + ")";
+  }
+
+  /* ---- data ---- */
+  var DATA = null, dataP = null, byCode = {};
+  function loadData() {
+    if (dataP) return dataP;
+    dataP = fetch(BASE + "data/advisories.json", { mode: "cors" }).then(function (r) {
+      if (!r.ok) throw new Error("advisories " + r.status);
+      return r.json();
+    }).then(function (d) {
+      DATA = d;
+      d.countries.forEach(function (c) { c.key = norm(c.name); c.keys = [c.key].concat((c.aka || []).map(norm)); byCode[c.iso3] = c; });
+      var src = $("x-adv-src"); src.textContent = "";
+      src.appendChild(document.createTextNode("Source: "));
+      var a = el("a", null, "U.S. Department of State"); a.href = OFFICIAL; a.target = "_blank"; a.rel = "noopener";
+      src.appendChild(a);
+      var up = new Date(d.updated);
+      src.appendChild(document.createTextNode(", updated " + (isNaN(up) ? fmtDay(d.updated) : MON[up.getMonth()] + " " + up.getDate() + ", " + up.getFullYear())));
+      buildList(); buildDatalist();
+      return d;
+    });
+    dataP.catch(function (e) {
+      if (window.console) console.error(e);
+      $("x-adv-msg").textContent = "Advisory data is not available right now. See the official advisories at travel.state.gov.";
+      $("x-adv-count").textContent = "Advisory data is not available right now.";
+    });
+    return dataP;
+  }
+  function find(text) {
+    var k = norm(text); if (!k || !DATA) return null;
+    for (var i = 0; i < DATA.countries.length; i++) if (DATA.countries[i].keys.indexOf(k) > -1) return DATA.countries[i];
+    return null;
+  }
+
+  /* ---- country card ---- */
+  var card = $("x-adv-card"), sel = null, pathsBy = {};
+  function select(r, scroll) {
+    sel = r;
+    $("x-adv-name").textContent = r.name;
+    band($("x-adv-band"), r.level, lvText(r));
+    var parts = $("x-adv-parts"); parts.textContent = "";
+    if (r.parts) {
+      $("x-adv-date").textContent = "Two separate advisories cover this area.";
+      r.parts.forEach(function (p) {
+        var li = el("li"), i = el("i"); i.className = "x-lv" + p.level; li.appendChild(i);
+        var a = el("a", null, p.name + ": Level " + p.level + ", " + p.label); a.href = p.link; a.target = "_blank"; a.rel = "noopener";
+        li.appendChild(a); li.appendChild(document.createTextNode(" (" + fmtDay(p.date) + ")")); parts.appendChild(li);
+      });
+      parts.hidden = false;
+    } else {
+      $("x-adv-date").textContent = "Advisory updated " + fmtDay(r.date) + (r.note ? ". " + r.note : "");
+      parts.hidden = true;
+    }
+    var req = $("x-adv-req");
+    req.setAttribute("data-req-subject", "Destination brief request: " + r.name);
+    req.setAttribute("data-req-summary", "Request: Destination brief\nCountry: " + r.name + "\nState Department advisory: " + lvText(r) +
+      (r.date ? " (updated " + fmtDay(r.date) + ")" : ""));
+    var off = $("x-adv-off");
+    off.href = r.link || OFFICIAL;
+    off.hidden = !!r.parts;
+    card.hidden = false;
+    Object.keys(pathsBy).forEach(function (k) { pathsBy[k].forEach(function (p) { p.classList.remove("is-sel"); }); });
+    (r.codes || [r.iso3]).forEach(function (c) { (pathsBy[c] || []).forEach(function (p) { p.classList.add("is-sel"); if (p.parentNode) p.parentNode.appendChild(p); }); });
+    [].forEach.call($("x-adv-list").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-c") === r.iso3 ? "true" : "false"); });
+    if (scroll && card.getBoundingClientRect) {
+      var rc = card.getBoundingClientRect();
+      if (rc.top < 0 || rc.bottom > (window.innerHeight || 800)) card.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+  }
+  $("x-adv-close").addEventListener("click", function () {
+    card.hidden = true; sel = null;
+    Object.keys(pathsBy).forEach(function (k) { pathsBy[k].forEach(function (p) { p.classList.remove("is-sel"); }); });
+    [].forEach.call($("x-adv-list").querySelectorAll('button[aria-pressed="true"]'), function (b) { b.setAttribute("aria-pressed", "false"); });
+  });
+
+  /* ---- searchable picker ---- */
+  var q = $("x-adv-q"), list = $("x-adv-list");
+  function buildList() {
+    list.textContent = "";
+    DATA.countries.forEach(function (c) {
+      var li = el("li"), b = el("button"), i = el("i");
+      b.type = "button"; b.setAttribute("data-c", c.iso3); b.setAttribute("aria-pressed", "false");
+      i.className = "x-lv" + c.level; i.setAttribute("aria-hidden", "true");
+      b.appendChild(i); b.appendChild(el("span", null, c.name)); b.appendChild(el("em", null, "Level " + c.level));
+      b.setAttribute("aria-label", c.name + ", Level " + c.level + ", " + c.label);
+      li.appendChild(b); list.appendChild(li);
+    });
+    filter();
+  }
+  function filter() {
+    if (!DATA) return;
+    var k = norm(q.value), n = 0;
+    [].forEach.call(list.children, function (li, i) {
+      var c = DATA.countries[i], hit = !k || c.keys.some(function (x) { return x.indexOf(k) > -1; });
+      li.hidden = !hit; if (hit) n++;
+    });
+    $("x-adv-count").textContent = k ? (n ? n + (n === 1 ? " match" : " matches") : "No matches. Try another spelling.") : DATA.countries.length + " countries and territories";
+  }
+  q.addEventListener("input", function () { loadData(); filter(); });
+  q.addEventListener("focus", function () { loadData(); });
+  q.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); var b = list.querySelector("li:not([hidden]) button"); if (b) b.click(); }
+    if (e.key === "ArrowDown") { e.preventDefault(); var f = list.querySelector("li:not([hidden]) button"); if (f) f.focus(); }
+  });
+  list.addEventListener("keydown", function (e) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    var vis = [].slice.call(list.querySelectorAll("li:not([hidden]) button")), i = vis.indexOf(document.activeElement);
+    if (i < 0) return; e.preventDefault();
+    if (e.key === "ArrowDown" && vis[i + 1]) vis[i + 1].focus();
+    if (e.key === "ArrowUp") (vis[i - 1] || q).focus();
+  });
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-c]"); if (!b) return;
+    var r = byCode[b.getAttribute("data-c")]; if (r) select(r, true);
+  });
+
+  /* ---- map: TopoJSON decode, Natural Earth projection, inline SVG ---- */
+  function decode(topo, obj) {
+    var tf = topo.transform, arcs = topo.arcs.map(function (a) {
+      var x = 0, y = 0;
+      return a.map(function (p) {
+        if (tf) { x += p[0]; y += p[1]; return [x * tf.scale[0] + tf.translate[0], y * tf.scale[1] + tf.translate[1]]; }
+        return p;
+      });
+    });
+    function ring(ids) {
+      var out = [];
+      ids.forEach(function (i, k) {
+        var a = i < 0 ? arcs[~i].slice().reverse() : arcs[i];
+        out = out.concat(k ? a.slice(1) : a);
+      });
+      return out;
+    }
+    return obj.geometries.map(function (g) {
+      var polys = g.type === "Polygon" ? [g.arcs] : g.type === "MultiPolygon" ? g.arcs : [];
+      return { id: g.id, name: (g.properties || {}).name || "", polys: polys.map(function (p) { return p.map(ring); }) };
+    });
+  }
+  function proj(lon, lat) {
+    var l = lon * Math.PI / 180, p = lat * Math.PI / 180, p2 = p * p, p4 = p2 * p2;
+    return [l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4))),
+      p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4)))];
+  }
+  var W = 1000, X0 = proj(-180, 0)[0], X1 = proj(180, 0)[0], YT = proj(0, 84)[1], YB = proj(0, -58)[1];
+  var K = W / (X1 - X0), H = Math.round((YT - YB) * K);
+  function pt(lon, lat) { var q2 = proj(lon, lat); return ((q2[0] - X0) * K).toFixed(1) + " " + ((YT - q2[1]) * K).toFixed(1); }
+  function ringPath(r) {
+    var cross = false;
+    for (var i = 1; i < r.length; i++) if (Math.abs(r[i][0] - r[i - 1][0]) > 180) { cross = true; break; }
+    var d = "";
+    r.forEach(function (c, i) {
+      var lon = c[0]; if (cross && lon < 0) lon += 360; // rings cut by the antimeridian (Chukotka, Wrangel, Fiji) stay in one piece
+      d += (i ? "L" : "M") + pt(lon, c[1]);
+    });
+    return d + "Z";
+  }
+  function graticule() {
+    var d = "", lon, lat;
+    for (lon = -150; lon <= 150; lon += 30) { d += "M" + pt(lon, -58); for (lat = -56; lat <= 84; lat += 4) d += "L" + pt(lon, lat); }
+    [-30, 0, 30, 60].forEach(function (la) { d += "M" + pt(-180, la); for (lon = -176; lon <= 180; lon += 4) d += "L" + pt(lon, la); });
+    return d;
+  }
+  var NS = "http://www.w3.org/2000/svg", tip = $("x-adv-tip"), stage = $("x-adv-stage"), mapP = null;
+  function recFor(f) {
+    var al = DATA.map_aliases || {}, codes = al[f.id] || al["name:" + f.name];
+    if (codes) {
+      var rs = codes.map(function (c) { return byCode[c]; }).filter(Boolean);
+      if (rs.length === 1) return rs[0];
+      if (rs.length > 1) {
+        var lv = Math.max.apply(null, rs.map(function (r) { return r.level; }));
+        return { name: rs.map(function (r) { return r.name; }).join(" and "), level: lv, label: LABEL[lv], parts: rs, codes: rs.map(function (r) { return r.iso3; }), iso3: rs[0].iso3 };
+      }
+    }
+    for (var i = 0; i < DATA.countries.length; i++) if (DATA.countries[i].id === f.id) return DATA.countries[i];
+    return null;
+  }
+  function drawMap(topo) {
+    var feats = decode(topo, topo.objects.countries);
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H); svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+    var sea = document.createElementNS(NS, "path"), outline = "";
+    for (var la = -58; la <= 84; la += 2) outline += (la === -58 ? "M" : "L") + pt(-180, la);
+    for (la = 84; la >= -58; la -= 2) outline += "L" + pt(180, la);
+    sea.setAttribute("d", outline + "Z"); sea.setAttribute("class", "x-adv__sea"); svg.appendChild(sea);
+    var gr = document.createElementNS(NS, "path"); gr.setAttribute("d", graticule()); gr.setAttribute("class", "x-adv__grat"); svg.appendChild(gr);
+    var g = document.createElementNS(NS, "g"); svg.appendChild(g);
+    var noAdv = DATA.no_advisory || {};
+    feats.forEach(function (f) {
+      if (f.id === "010") return; // Antarctica: listed in the search instead
+      var d = ""; f.polys.forEach(function (p) { p.forEach(function (r) { d += ringPath(r); }); });
+      if (!d) return;
+      var p = document.createElementNS(NS, "path"), r = recFor(f);
+      p.setAttribute("d", d); p.setAttribute("class", "x-adv__c"); p.setAttribute("fill-rule", "evenodd");
+      p.setAttribute("data-lv", r ? r.level : 0);
+      p.__rec = r; p.__name = r ? r.name : (noAdv[f.id] || f.name);
+      if (r) (r.codes || [r.iso3]).forEach(function (c) { (pathsBy[c] = pathsBy[c] || []).push(p); });
+      g.appendChild(p);
+    });
+    stage.textContent = ""; stage.style.aspectRatio = W + " / " + H; stage.appendChild(svg);
+    if (sel) select(sel);
+    var hot = null;
+    function hide() { tip.hidden = true; if (hot) hot.classList.remove("is-hot"); hot = null; }
+    svg.addEventListener("pointermove", function (e) {
+      if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      var p = e.target.closest ? e.target.closest(".x-adv__c") : null;
+      if (!p) { hide(); return; }
+      if (p !== hot) {
+        if (hot) hot.classList.remove("is-hot");
+        hot = p; p.classList.add("is-hot");
+        tip.textContent = "";
+        tip.appendChild(el("b", null, p.__name));
+        var s = el("span"), i = el("i");
+        if (p.__rec) { i.className = "x-lv" + p.__rec.level; s.appendChild(i); s.appendChild(document.createTextNode(lvText(p.__rec))); }
+        else s.appendChild(document.createTextNode("No State Department advisory"));
+        tip.appendChild(s);
+        if (p.__rec) tip.appendChild(el("small", null, p.__rec.parts ? "Two advisories. Click for both." : "Updated " + fmtDay(p.__rec.date) + ". Click for details."));
+        tip.hidden = false;
+      }
+      var box = stage.parentNode.getBoundingClientRect(), x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      if (x + tw > box.width - 8) x = e.clientX - box.left - tw - 14;
+      if (y + th > box.height - 8) y = e.clientY - box.top - th - 14;
+      tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+    });
+    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("click", function (e) {
+      var p = e.target.closest ? e.target.closest(".x-adv__c") : null;
+      if (p && p.__rec) { hide(); select(p.__rec, true); }
+    });
+  }
+  function loadMap() {
+    if (mapP) return mapP;
+    $("x-adv-msg").textContent = "Loading the advisory map";
+    mapP = Promise.all([loadData(), fetch(GEO_URL, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("geometry " + r.status); return r.json(); })])
+      .then(function (res) { drawMap(res[1]); })
+      .catch(function (e) {
+        if (window.console) console.warn(e);
+        if (DATA) $("x-adv-msg").textContent = "The map could not load. Use the country search below to see any destination's level.";
+      });
+    return mapP;
+  }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (en) {
+      if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); loadMap(); }
+    }, { rootMargin: "400px 0px" });
+    io.observe(sec);
+  } else loadMap();
+
+  /* ---- Trip Risk Snapshot ---- */
+  var form = $("x-snap"), fc = $("x-snap-c"), fs = $("x-snap-s"), fe = $("x-snap-e"), fg = $("x-snap-g"), fm = $("x-snap-m");
+  function buildDatalist() {
+    var dl = $("x-snap-dl"); dl.textContent = "";
+    DATA.countries.forEach(function (c) { var o = el("option"); o.value = c.name; dl.appendChild(o); });
+  }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  fs.min = fe.min = today();
+  fs.addEventListener("change", function () { if (fs.value) fe.min = fs.value; });
+  fc.addEventListener("focus", function () { loadData(); });
+  function err(input, msg) {
+    var e = $(input.id + "-e"); e.textContent = msg || "";
+    if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+    return !msg;
+  }
+  [fc, fs, fe, fg, fm].forEach(function (i) { i.addEventListener("input", function () { if (i.getAttribute("aria-invalid")) err(i, ""); }); });
+  var LINES_HIGH = ["Evacuation and safe-haven planning for your dates and locations",
+    "Security escort and ground transport assessment",
+    "Daily monitoring of the conditions behind the advisory while you travel"];
+  var LINES_LOW = ["Neighborhood and transport risk around where you stay and work",
+    "Health and medical access, including the nearest capable hospital",
+    "Event and protest calendar for your travel dates"];
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    loadData().then(function () {
+      var r = find(fc.value), t = today(), ok = true, first = null;
+      function chk(input, msg) { if (!err(input, msg)) { ok = false; if (!first) first = input; } }
+      chk(fc, !fc.value.trim() ? "Enter a destination country." : !r ? "Choose a country from the list." : "");
+      chk(fs, !fs.value ? "Choose a start date." : "");
+      chk(fe, !fe.value ? "Choose an end date." : (fs.value && fe.value < fs.value) ? "The end date is before the start date." : fe.value < t ? "Choose dates that have not passed." : "");
+      chk(fg, !fg.value ? "Choose a group type." : "");
+      chk(fm, !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(fm.value.trim()) ? "Enter a valid email address." : "");
+      if (!ok) { first.focus(); return; }
+      fc.value = r.name;
+      var dates = fmtDay(fs.value) + " to " + fmtDay(fe.value), res = $("x-snap-res");
+      $("x-snap-rname").textContent = r.name + ", " + dates;
+      band($("x-snap-band"), r.level, lvText(r));
+      $("x-snap-date").textContent = "State Department advisory updated " + fmtDay(r.date) + ". Group: " + fg.value + ".";
+      var ul = $("x-snap-lines"); ul.textContent = "";
+      (r.level >= 3 ? LINES_HIGH : LINES_LOW).forEach(function (s) { ul.appendChild(el("li", null, s)); });
+      var req = $("x-snap-req");
+      req.setAttribute("data-req-subject", "Trip Risk Snapshot: " + r.name + ", " + dates);
+      req.setAttribute("data-req-summary", "Request: Full trip risk brief\nDestination: " + r.name + "\nDates: " + dates + "\nGroup type: " + fg.value +
+        "\nEmail: " + fm.value.trim() + "\nState Department advisory: " + lvText(r) + " (updated " + fmtDay(r.date) + ")");
+      $("x-snap-off").href = r.link || OFFICIAL;
+      res.hidden = false;
+      res.focus({ preventScroll: true });
+      var rc = res.getBoundingClientRect();
+      if (rc.bottom > (window.innerHeight || 800)) res.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }, function () {
+      err(fc, "Advisory data is not available right now. Please try again shortly.");
+    });
   });
 })();

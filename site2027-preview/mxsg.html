@@ -447,6 +447,106 @@
             </div>
           </section>
 
+          <section class="x-sec x-adv-sec" id="advisories" aria-labelledby="x-adv-title">
+            <div class="x-wrap">
+              <div class="x-head x-reveal">
+                <p class="x-eyebrow">Live advisory data</p>
+                <h2 class="x-h2" id="x-adv-title">The global advisory picture.</h2>
+                <p class="x-lede">Every country shaded by its current U.S. State Department Travel Advisory level. Hover or tap a country, or search for one below.</p>
+              </div>
+              <div class="x-adv">
+                <div class="x-adv__map x-glass">
+                  <div class="x-adv__stage" id="x-adv-stage">
+                    <p class="x-adv__msg" id="x-adv-msg">The advisory map loads as you scroll here.</p>
+                  </div>
+                  <div class="x-adv__tip" id="x-adv-tip" aria-hidden="true" hidden></div>
+                </div>
+                <div class="x-adv__card x-glass" id="x-adv-card" role="region" aria-label="Country advisory" aria-live="polite" hidden>
+                  <button type="button" class="x-wcard__x" id="x-adv-close" aria-label="Close country advisory">×</button>
+                  <p class="x-adv__k">Travel advisory</p>
+                  <h3 id="x-adv-name"></h3>
+                  <span class="x-band" id="x-adv-band"><i aria-hidden="true"></i><em></em></span>
+                  <p class="x-adv__date" id="x-adv-date"></p>
+                  <ul class="x-adv__parts" id="x-adv-parts" hidden></ul>
+                  <div class="x-adv__acts">
+                    <a class="x-btn x-btn--blue" id="x-adv-req" href="https://www.momentumxsg.com/contact" target="_blank" rel="noopener" data-req data-req-subject="Destination brief request" data-req-summary="Request: Destination brief">Request a destination brief</a>
+                    <a class="x-btn x-btn--ghost" id="x-adv-off" href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">Official advisory</a>
+                  </div>
+                </div>
+                <p class="x-adv__empty" id="x-adv-empty">Select a country on the map or in the search to see its advisory level.</p>
+              </div>
+              <div class="x-adv__foot">
+                <ul class="x-adv__legend" aria-label="Advisory levels">
+                  <li><i class="x-lv1" aria-hidden="true"></i><b>Level 1</b> Exercise Normal Precautions</li>
+                  <li><i class="x-lv2" aria-hidden="true"></i><b>Level 2</b> Exercise Increased Caution</li>
+                  <li><i class="x-lv3" aria-hidden="true"></i><b>Level 3</b> Reconsider Travel</li>
+                  <li><i class="x-lv4" aria-hidden="true"></i><b>Level 4</b> Do Not Travel</li>
+                </ul>
+                <p class="x-adv__src" id="x-adv-src">Source: U.S. Department of State</p>
+              </div>
+              <div class="x-adv__row">
+                <div class="x-adv__pick x-glass">
+                  <label class="x-adv__lbl" for="x-adv-q">Find a country</label>
+                  <input type="search" id="x-adv-q" class="x-adv__in" placeholder="Type a country name" autocomplete="off" spellcheck="false" aria-describedby="x-adv-count" aria-controls="x-adv-list" />
+                  <p class="x-adv__count" id="x-adv-count" aria-live="polite"></p>
+                  <ul class="x-adv__list" id="x-adv-list" aria-label="Countries"></ul>
+                </div>
+                <form class="x-snap x-glass" id="x-snap" novalidate aria-labelledby="x-snap-title">
+                  <p class="x-adv__k">Free</p>
+                  <h3 id="x-snap-title">Trip Risk Snapshot</h3>
+                  <p class="x-snap__lede">Tell us where and when. Your snapshot is shown instantly. Request the full brief to reach an analyst.</p>
+                  <div class="x-snap__f">
+                    <label for="x-snap-c">Destination country</label>
+                    <input type="text" id="x-snap-c" class="x-adv__in" list="x-snap-dl" autocomplete="off" required aria-describedby="x-snap-c-e" />
+                    <datalist id="x-snap-dl"></datalist>
+                    <p class="x-snap__err" id="x-snap-c-e"></p>
+                  </div>
+                  <div class="x-snap__two">
+                    <div class="x-snap__f">
+                      <label for="x-snap-s">Start date</label>
+                      <input type="date" id="x-snap-s" class="x-adv__in" required aria-describedby="x-snap-s-e" />
+                      <p class="x-snap__err" id="x-snap-s-e"></p>
+                    </div>
+                    <div class="x-snap__f">
+                      <label for="x-snap-e">End date</label>
+                      <input type="date" id="x-snap-e" class="x-adv__in" required aria-describedby="x-snap-e-e" />
+                      <p class="x-snap__err" id="x-snap-e-e"></p>
+                    </div>
+                  </div>
+                  <div class="x-snap__f">
+                    <label for="x-snap-g">Group type</label>
+                    <select id="x-snap-g" class="x-adv__in" required aria-describedby="x-snap-g-e">
+                      <option value="">Choose one</option>
+                      <option>Executive</option>
+                      <option>Group or mission team</option>
+                      <option>Event delegation</option>
+                      <option>Individual</option>
+                    </select>
+                    <p class="x-snap__err" id="x-snap-g-e"></p>
+                  </div>
+                  <div class="x-snap__f">
+                    <label for="x-snap-m">Email</label>
+                    <input type="email" id="x-snap-m" class="x-adv__in" autocomplete="email" inputmode="email" placeholder="you@company.com" required aria-describedby="x-snap-m-e" />
+                    <p class="x-snap__err" id="x-snap-m-e"></p>
+                  </div>
+                  <button class="x-btn x-btn--blue x-snap__go" type="submit">Show my snapshot</button>
+                  <div class="x-snap__res" id="x-snap-res" aria-live="polite" tabindex="-1" hidden>
+                    <h4 id="x-snap-rname"></h4>
+                    <span class="x-band" id="x-snap-band"><i aria-hidden="true"></i><em></em></span>
+                    <p class="x-adv__date" id="x-snap-date"></p>
+                    <p class="x-snap__h">What we'd look at</p>
+                    <ul class="x-wbrief x-snap__l" id="x-snap-lines"></ul>
+                    <div class="x-adv__acts">
+                      <a class="x-btn x-btn--blue" id="x-snap-req" href="https://www.momentumxsg.com/contact" target="_blank" rel="noopener" data-req data-req-subject="Trip Risk Snapshot" data-req-summary="Request: Trip Risk Snapshot full brief">Get the full brief</a>
+                      <a class="x-more" id="x-snap-off" href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html" target="_blank" rel="noopener">Official advisory</a>
+                    </div>
+                  </div>
+                  <p class="x-snap__note">No backend: nothing is stored or emailed by the snapshot itself.</p>
+                </form>
+              </div>
+            </div>
+          </section>
+
           <section class="x-sec x-sec--pale" id="package" aria-labelledby="x-pkg-title">
             <div class="x-wrap">
               <div class="x-head x-reveal">
