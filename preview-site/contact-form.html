@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" class="mxc-on">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MXSG contact form preview (not live)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="../site2027-preview/chrome/chrome.css">
+<style>
+  /* preview frame only: Squarespace's own layout spacing, which the real page supplies */
+  html.mxc-on body { background: #0A0F1C !important; }
+  #page .page-section { padding: 32px clamp(16px, 4vw, 36px) 40px; }
+  #page .field-list { display: block; }
+  #page .form-item { border: 0; padding: 0; margin: 0; min-width: 0; }
+  #page .fields.name .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 480px) { #page .fields.name .field-row { grid-template-columns: 1fr; } }
+  #page .field { display: block; }
+  #page label.caption { display: flex; flex-direction: column-reverse; gap: 6px; }
+  #page .field-element { box-sizing: border-box; width: 100%; display: block; }
+  #page .required { color: #7E8AA0; }
+  #page .pv-done { margin-top: 16px; color: #7CE3A4; font-size: 14px; }
+</style>
+</head>
+<body>
+  <div id="page">
+    <section class="page-section">
+      <div class="sqs-block form-block sqs-block-form">
+        <div class="sqs-block-content">
+          <div class="form-wrapper">
+            <div class="form-inner-wrapper">
+              <form action="#" method="post" novalidate id="pv-form">
+                <div class="field-list clear">
+                  <fieldset class="form-item fields name required" id="name-yui">
+                    <legend class="title">Name <span class="required" aria-hidden="true">*</span></legend>
+                    <div class="field-row">
+                      <div class="field first-name">
+                        <label class="caption"><input class="field-element field-control" name="fname" type="text" autocomplete="given-name" spellcheck="false" maxlength="30" aria-required="true"><span class="caption-text">First Name</span></label>
+                      </div>
+                      <div class="field last-name">
+                        <label class="caption"><input class="field-element field-control" name="lname" type="text" autocomplete="family-name" spellcheck="false" maxlength="30" aria-required="true"><span class="caption-text">Last Name</span></label>
+                      </div>
+                    </div>
+                  </fieldset>
+                  <div class="form-item field email required" id="email-yui">
+                    <label class="title" for="email-yui-field">Email <span class="required" aria-hidden="true">*</span></label>
+                    <input class="field-element" id="email-yui-field" name="email" type="email" autocomplete="email" spellcheck="false" aria-required="true">
+                  </div>
+                  <div class="form-item field textarea required" id="msg-yui">
+                    <label class="title" for="msg-yui-field">Message <span class="required" aria-hidden="true">*</span></label>
+                    <textarea class="field-element" id="msg-yui-field" name="message" aria-required="true"></textarea>
+                  </div>
+                </div>
+                <div class="form-button-wrapper form-button-wrapper--align-left">
+                  <button class="button sqs-system-button sqs-editable-button sqs-button-element--primary form-submit-button" type="submit"><span class="form-submit-button-label">Submit</span></button>
+                </div>
+                <p class="pv-done" id="pv-done" role="status"></p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    (function () {
+      var f = document.getElementById("pv-form");
+      f.addEventListener("submit", function (e) { e.preventDefault(); document.getElementById("pv-done").textContent = "Preview only. Nothing was sent."; post(); });
+      function post() { if (window.parent !== window) window.parent.postMessage({ mxH: document.getElementById("page").getBoundingClientRect().height + 2 }, "*"); }
+      window.addEventListener("load", post);
+      window.addEventListener("resize", post);
+      if ("ResizeObserver" in window) new ResizeObserver(post).observe(document.getElementById("page"));
+    })();
+  </script>
+</body>
+</html>

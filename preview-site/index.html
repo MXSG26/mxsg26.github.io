@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MXSG website preview (not live)</title>
+<style>
+  html, body { margin: 0; background: #0A0F1C; color: #9CA8BD; }
+  body { font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  .pv-bar { position: relative; z-index: 60; padding: 10px 20px; background: #0f1729; border-bottom: 1px solid rgba(94,200,255,.25); color: #c4ccda; font-size: 13px; text-align: center; }
+  .pv-bar b { color: #5EC8FF; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 11px; margin-right: 8px; }
+  .pv-form { max-width: 1200px; margin: 0 auto; padding: 72px clamp(20px, 5vw, 48px) 96px; border-top: 1px solid rgba(255,255,255,.08); }
+  .pv-form p.k { margin: 0 0 12px; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #5EC8FF; }
+  .pv-form h2 { margin: 0; color: #fff; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+  .pv-form p.s { margin: 12px 0 28px; max-width: 62ch; font-size: 15px; line-height: 1.6; }
+  .pv-form iframe { display: block; width: 100%; max-width: 720px; height: 760px; border: 0; border-radius: 22px; background: #0A0F1C; }
+</style>
+</head>
+<body>
+  <div class="pv-bar"><b>Preview</b>Proposed homepage effects. Not live on momentumxsg.com.</div>
+  <div id="mxsg-root"></div><script src="../site2027-preview/loader.js"></script>
+
+  <section class="pv-form" aria-labelledby="pv-form-title">
+    <p class="k">Contact form preview</p>
+    <h2 id="pv-form-title">How the /contact form would look.</h2>
+    <p class="s">A mock of the Squarespace form markup, styled by the preview site chrome. It does not submit anywhere.</p>
+    <iframe id="pv-frame" src="contact-form.html" title="Contact form preview" loading="lazy"></iframe>
+  </section>
+  <script>
+    (function () {
+      var f = document.getElementById("pv-frame");
+      window.addEventListener("message", function (e) {
+        if (e.source === f.contentWindow && e.data && typeof e.data.mxH === "number") f.style.height = Math.ceil(e.data.mxH) + "px";
+      });
+    })();
+  </script>
+</body>
+</html>
