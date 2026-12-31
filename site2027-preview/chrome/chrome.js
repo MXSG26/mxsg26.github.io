@@ -177,7 +177,7 @@
   setTimeout(swap,1500);
 })();
 
-/* Preview 2027: cursor-following spotlight on Intelligence Desk cards and page panels */
+/* 2027: cursor-following spotlight on Intelligence Desk cards and page panels */
 (function () {
   if (window.__mxcSpot || (window.matchMedia && matchMedia("(hover: none)").matches)) return;
   window.__mxcSpot = true;

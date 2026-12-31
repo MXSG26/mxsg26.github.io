@@ -1,4 +1,4 @@
-# site2027-preview (not live)
+# site2027-preview (promoted to live Dec 30, 2026; see site2027/README.md)
 
 Preview copy of site2027/ with Uiverse-style effects: button shine and glow, card lift and spotlight,
 flip cards on the sample products, glossary tooltips, contact form styling. View it at preview-site/index.html.
@@ -109,8 +109,8 @@ layer has its own legend and source line and fails on its own with a short messa
   EP team support), lists sections (six domains, routes and safe havens, evacuation planning at Level 3 to 4 or Severe and
   Extreme NWS alerts, indicators and warnings, monitoring cadence, after-action report for events, EP and mission trips),
   shows the State Department level or live NWS alert count, and delivery timing with a target date. No prices.
-  "Request this brief" carries every selection in data-req. Note: it overlaps the older "Build your intelligence package"
-  configurator (#package); pick one before go-live.
+  "Request this brief" carries every selection in data-req. The older "Build your intelligence package" configurator
+  (#package) was removed at go-live.
 
 ## Daily data refresh and go-live note
 
@@ -126,3 +126,10 @@ https://brief.momentumxsg.com/site2027-preview/data/advisories.json, verified 20
 copy next to the bundle. At go-live (bundle in site2027/), it will read brief.momentumxsg.com/site2027/data/, so copy
 data/ into site2027/ and point the workflow at site2027/data/ (or keep the workflow on site2027-preview/data and change
 PAGES in mxsg.js to that folder).
+
+## Go-live, Dec 30, 2026
+
+These files were copied to site2027/ (live). Since go-live: #package removed; the indicators board reads
+data/indicators.json (build_indicators.py, newest Weekly Risk Outlook) and falls back to the fictional sample; loader
+injects Organization JSON-LD and preloads mxsg.js. The workflow now builds into site2027/data/ and copies the JSON here.
+Live files are minified (sources are site2027/mxsg.src.*). Make further changes in site2027/ sources.

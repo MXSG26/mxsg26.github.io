@@ -1,6 +1,6 @@
 /* MXSG homepage 2027. Runs after loader.js has injected the markup into #mxsg-root. */
 (function () {
-  if (window.__mxsgInit || !document.getElementById("x-pkg")) return;
+  if (window.__mxsgInit || !document.getElementById("mxsg-root") || !document.getElementById("x-bb")) return;
   window.__mxsgInit = true;
 
       /* request actions: one form URL for every request button (swap for a JotForm link here) */
@@ -200,7 +200,7 @@
         }
 
         // mobile pill: after the hero, hidden while the contact band or an interactive section shows
-        var pill = $("x-pill"), past = false, hide = {}, HIDE = ["contact", "alerts", "explore", "package"];
+        var pill = $("x-pill"), past = false, hide = {}, HIDE = ["contact", "alerts", "explore", "build"];
         if (IO) {
           var po = new IntersectionObserver(function (en) {
             en.forEach(function (e) { if (e.target.id) hide[e.target.id] = e.isIntersecting; else past = !e.isIntersecting && e.boundingClientRect.top < 0; });
@@ -682,59 +682,10 @@
         });
       })();
 
-      /* package builder */
-      (function () {
-        var f = document.getElementById("x-pkg"); if (!f) return;
-        var SV = ["Travel Risk", "Event Intelligence", "Protective Intelligence"], TR = ["Essential", "Professional", "Enterprise"];
-        var SX = ["Destination security, health and transport picture", "Venue, crowd and threat matrix for your event", "Principal exposure and online footprint review"];
-        var TD = [["Entry brief", "Country overview", "Pre-travel checklist"], ["Full D1 to D6 brief", "Up to 3 destinations", "Executive threat assessment"], ["Retainer program", "Integrated monitoring", "Evacuation support report"]];
-        var TA = ["48 to 72 hrs", "3 to 5 days", "Ongoing"], RUSH = ["24 to 48 hrs", "2 to 3 days", "Ongoing, priority queue"];
-        var AD = ["One extra destination covered", "Live monitoring and alerts", "Rush turnaround", "On-site analyst"];
-        var CAP = ["Travel Risk Intelligence Brief", "Event Threat Matrix and Mitigation Plan", "Protective Intelligence one-pager"], SI = [0, 1, 4];
-        function $(id) { return document.getElementById(id); }
-        var title = $("x-sumt"), list = $("x-suml"), ta = $("x-sumta"), imgs = $("x-sumimg").querySelectorAll("img"), tl = $("x-tl"), steps = tl.querySelectorAll("li"), req = $("x-sumreq");
-        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, s = 0, seen = false, T = [];
-        function val(n) { var e = f.querySelector('input[name="' + n + '"]:checked'); return e ? +e.value : 0; }
-        function add(txt, extra) { var li = document.createElement("li"); li.textContent = txt; if (extra) li.className = "is-add"; list.appendChild(li); }
-        function play() { // tilt the sample in, then run the 5-step timeline
-          T.forEach(clearTimeout); T = [];
-          var im = imgs[s]; im.classList.remove("is-tilt"); void im.offsetWidth; im.classList.add("is-tilt");
-          [].forEach.call(steps, function (li) { li.classList.toggle("is-on", reduce); });
-          tl.style.setProperty("--p", reduce ? 1 : 0);
-          if (reduce) return;
-          T.push(setTimeout(function () { tl.style.setProperty("--p", 1); }, 300));
-          [].forEach.call(steps, function (li, i) { T.push(setTimeout(function () { li.classList.add("is-on"); }, 300 + i * 300)); });
-        }
-        function upd(e) {
-          s = val("svc"); var t = val("tier"), ad = [].filter.call(f.querySelectorAll('input[name="add"]'), function (x) { return x.checked; }).map(function (x) { return +x.value; });
-          var dl = TD[t].concat([SX[s]]), adn = ad.map(function (i) { return AD[i]; }), turn = ad.indexOf(2) > -1 ? RUSH[t] : TA[t];
-          title.textContent = SV[s] + ", " + TR[t];
-          list.innerHTML = "";
-          dl.forEach(function (x) { add(x); });
-          adn.forEach(function (x) { add(x, true); });
-          ta.textContent = turn;
-          [].forEach.call(imgs, function (im, i) { im.hidden = i !== s; });
-          $("x-sumcap").textContent = CAP[s];
-          req.setAttribute("data-req-subject", "Package request: " + SV[s] + ", " + TR[t]);
-          req.setAttribute("data-req-summary",
-            "Service: " + SV[s] + "\nTier: " + TR[t] + "\nTypical turnaround: " + turn + "\n\nDeliverables:\n- " + dl.join("\n- ") + "\n\nAdd-ons:\n" + (adn.length ? "- " + adn.join("\n- ") : "None"));
-          if (e && seen) { clearTimeout(T.d); T.d = setTimeout(play, 250); }
-        }
-        $("x-sumsee").addEventListener("click", function () {
-          var sec = $("samples"), st = $("x-stack");
-          sec.scrollIntoView({ behavior: "auto", block: "start" });
-          st.dispatchEvent(new CustomEvent("x-open", { detail: SI[s] }));
-        });
-        f.addEventListener("change", upd); upd();
-        if ("IntersectionObserver" in window) {
-          var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { seen = true; play(); io.disconnect(); } }, { threshold: 0.4 });
-          io.observe($("x-sumimg"));
-        } else { seen = true; play(); }
-      })();
     
 })();
 
-/* Preview 2027: card spotlight, sample flip cards, tooltips */
+/* 2027: card spotlight, sample flip cards, tooltips */
 (function () {
   if (window.__mxsgPreviewFx) return;
   var root = document.getElementById("mxsg-root");
@@ -850,7 +801,7 @@
   });
 })();
 
-/* Preview 2027: global advisory map (U.S. State Department levels) and the Trip Risk Snapshot */
+/* 2027: global advisory map (U.S. State Department levels) and the Trip Risk Snapshot */
 (function () {
   if (window.__mxsgAdv) return;
   var sec = document.getElementById("advisories");
@@ -1920,35 +1871,138 @@
   })();
 })();
 
-/* Preview 2027: Indicators and warnings sample board (filters and timeline) */
+/* Indicators and warnings board: this week's Risk Outlook items from data/indicators.json (3 or more items),
+   otherwise the fictional sample in the markup. Missing fields show a neutral dash; nothing is filled in. */
 (function () {
   var b = document.getElementById("x-iw");
   if (!b || window.__mxsgIw) return;
   window.__mxsgIw = true;
-  var rows = [].slice.call(b.querySelectorAll(".x-iw__row")), dots = [].slice.call(b.querySelectorAll(".x-iw__dot[data-trend]")),
-    chips = [].slice.call(b.querySelectorAll(".x-iw__chips .x-chipb")), cnt = document.getElementById("x-iw-count"), tl = b.querySelector(".x-iw__tl");
+  var chips = [].slice.call(b.querySelectorAll(".x-iw__chips .x-chipb")), cnt = document.getElementById("x-iw-count"), tl = b.querySelector(".x-iw__tl");
+  function rows() { return [].slice.call(b.querySelectorAll(".x-iw__row")); }
+  function dots() { return [].slice.call(b.querySelectorAll(".x-iw__dot[data-trend]")); }
   function match(n, f) {
     var g = n.getAttribute("data-grade"), t = n.getAttribute("data-trend");
     return f === "all" || (f === "AB" ? g === "A" || g === "B" : f === "C" ? g === "C" : t === f);
   }
   chips.forEach(function (c) {
     c.addEventListener("click", function () {
-      var f = c.getAttribute("data-f"), n = 0;
+      var f = c.getAttribute("data-f"), n = 0, r = rows();
       chips.forEach(function (x) { x.setAttribute("aria-pressed", x === c ? "true" : "false"); });
-      rows.forEach(function (r) { var m = match(r, f); r.hidden = !m; if (m) n++; });
-      dots.forEach(function (d) { d.classList.toggle("is-dim", !match(d, f)); });
-      cnt.textContent = "Showing " + n + " of " + rows.length + " indicators";
+      r.forEach(function (x) { var m = match(x, f); x.hidden = !m; if (m) n++; });
+      dots().forEach(function (d) { d.classList.toggle("is-dim", !match(d, f)); });
+      cnt.textContent = "Showing " + n + " of " + r.length + (b.classList.contains("is-live") ? " items" : " indicators");
     });
   });
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || !("IntersectionObserver" in window)) { tl.classList.add("is-play"); return; }
-  var io = new IntersectionObserver(function (en) {
-    if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); tl.classList.add("is-play"); }
-  }, { threshold: 0.35 });
-  io.observe(tl);
+  function play() {
+    if (reduce || !("IntersectionObserver" in window)) { tl.classList.add("is-play"); return; }
+    var io = new IntersectionObserver(function (en) {
+      if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); tl.classList.add("is-play"); }
+    }, { threshold: 0.35 });
+    io.observe(tl);
+  }
+
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var TR = { Rising: ["up", "rising", '<path d="M3 10.5l7.5-7.5M5 3h5.5v5.5"/>'], Steady: ["flat", "steady", '<path d="M1.5 7h10M8 3.5L11.5 7 8 10.5"/>'], Falling: ["down", "falling", '<path d="M3 3.5l7.5 7.5M10.5 5.5V11H5"/>'] };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function day(iso) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? { y: +m[1], m: +m[2], d: +m[3], t: Date.UTC(+m[1], +m[2] - 1, +m[3]) } : null; }
+  function short(iso) { var x = day(iso); return x ? MON[x.m - 1] + " " + x.d : ""; }
+  function long(iso) { var x = day(iso); return x ? MON[x.m - 1] + " " + x.d + ", " + x.y : ""; }
+  function dash(lbl) { var s = el("span", "x-iw__na", "-"); s.setAttribute("aria-label", lbl); return s; }
+  function str(v) { return typeof v === "string" ? v.replace(/\s*[\u2014\u2013]\s*/g, ", ").trim() : ""; }
+
+  function render(d) {
+    var items = (d && d.items || []).filter(function (x) { return x && str(x.indicator); });
+    if (items.length < 3 || !/^https:\/\//.test(d.source_url || "")) return false;
+    b.classList.add("is-live");
+    var k = b.querySelector(".x-iw__top .x-adv__k"); if (k) k.textContent = "From this week's Risk Outlook";
+    var h = b.querySelector(".x-iw__h"); if (h) h.textContent = str(d.title) || "MXSG Weekly Risk Outlook";
+    var meta = b.querySelector(".x-iw__meta");
+    if (meta) {
+      meta.textContent = items.length + " items from the " + (str(d.section) || "Outlook") + (d.updated ? ", published " + long(d.updated) : "") + ". ";
+      var a = el("a", "x-iw__link", "Read the full Outlook"); a.href = d.source_url; a.target = "_blank"; a.rel = "noopener"; meta.appendChild(a);
+    }
+    var meter = b.querySelector(".x-iw__meter"); if (meter) meter.hidden = true; // no overall trend is stated in the Outlook
+    var head = b.querySelector(".x-iw__head");
+    if (head) head.innerHTML = "<span>Date</span><span>Item</span><span>Source</span><span>Grade</span><span>Trend</span>";
+    var list = document.getElementById("x-iw-rows"); list.innerHTML = "";
+    items.forEach(function (x, i) {
+      var tr = TR[x.trend] || null, g = /^[A-F][1-6]$/.test(x.grade || "") ? x.grade : "";
+      var li = el("li", "x-iw__row"); li.setAttribute("data-trend", tr ? tr[1] : ""); li.setAttribute("data-grade", g ? g[0] : "");
+      var dt = el("p", "x-iw__date"); dt.appendChild(el("span", "x-iw__n", "I" + (i + 1)));
+      if (short(x.date)) dt.appendChild(el("span", null, short(x.date))); else dt.appendChild(dash("Date not stated"));
+      li.appendChild(dt);
+      var main = el("div", "x-iw__main"); main.appendChild(el("p", "x-iw__txt", str(x.indicator)));
+      if (str(x.points_to)) { var p = el("p", "x-iw__pts"); p.appendChild(el("b", null, "Points to")); p.appendChild(document.createTextNode(str(x.points_to))); main.appendChild(p); }
+      if (str(x.confidence)) { var c = el("p", "x-iw__pts"); c.appendChild(el("b", null, "Confidence")); c.appendChild(document.createTextNode(str(x.confidence))); main.appendChild(c); }
+      li.appendChild(main);
+      var src = el("p", "x-iw__src"); src.appendChild(el("span", "x-iw__lab", "Source")); if (str(x.source)) src.appendChild(document.createTextNode(str(x.source))); else src.appendChild(dash("Source not stated"));
+      li.appendChild(src);
+      var gr = el("p", "x-iw__gr"); gr.appendChild(el("span", "x-iw__lab", "Grade"));
+      if (g) gr.appendChild(el("span", "x-iw__grade", g)); else gr.appendChild(dash("Grade not stated"));
+      li.appendChild(gr);
+      var t = el("p", "x-iw__tr" + (tr ? " x-iw__tr--" + tr[0] : " x-iw__tr--na"));
+      if (tr) { t.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">' + tr[2] + "</svg>"; t.appendChild(document.createTextNode(x.trend)); }
+      else { t.appendChild(el("span", "x-iw__lab", "Trend")); t.appendChild(dash("Trend not stated")); }
+      li.appendChild(t);
+      list.appendChild(li);
+    });
+    // timeline: dated items between the earliest date and the latest of (last item, publish date)
+    var dated = items.map(function (x, i) { return { i: i, d: day(x.date), x: x }; }).filter(function (o) { return o.d; });
+    if (dated.length >= 2) {
+      var pub = day(d.updated), t0 = Math.min.apply(null, dated.map(function (o) { return o.d.t; })), t1 = Math.max.apply(null, dated.map(function (o) { return o.d.t; }).concat(pub ? [pub.t] : []));
+      var span = Math.max(t1 - t0, 864e5);
+      function pos(t) { return (4 + 92 * (t - t0) / span).toFixed(1) + "%"; }
+      tl.innerHTML = "";
+      var groups = [];
+      dated.sort(function (a, c) { return a.d.t - c.d.t || a.i - c.i; }).forEach(function (o) {
+        var last = groups[groups.length - 1];
+        if (last && last.t === o.d.t) last.list.push(o); else groups.push({ t: o.d.t, list: [o] });
+      });
+      groups.forEach(function (gp, n) { // one dot per date; same-date items share it
+        var o = gp.list[0], one = gp.list.length === 1, tr = one ? TR[o.x.trend] || null : null, g = one && /^[A-F][1-6]$/.test(o.x.grade || "") ? o.x.grade : "";
+        var li = el("li", "x-iw__dot " + (tr ? "x-iw__dot--" + tr[0] : "x-iw__dot--na")); li.style.setProperty("--x", pos(gp.t)); li.style.setProperty("--i", n);
+        li.setAttribute("data-trend", tr ? tr[1] : ""); li.setAttribute("data-grade", g ? g[0] : "");
+        li.appendChild(el("b", null, gp.list.map(function (x) { return "I" + (x.i + 1); }).join(", "))); li.appendChild(el("span", null, short(o.x.date))); tl.appendChild(li);
+      });
+      if (pub) { var pl = el("li", "x-iw__dot x-iw__dot--now"); pl.style.setProperty("--x", pos(pub.t)); pl.style.setProperty("--i", groups.length); pl.appendChild(el("b", null, "Published")); pl.appendChild(el("span", null, short(d.updated))); tl.appendChild(pl); }
+      tl.setAttribute("aria-label", "Dates named in each item");
+    } else tl.hidden = true;
+    // filters: keep only chips that match at least one item
+    var live = 0;
+    chips.forEach(function (c) {
+      var f = c.getAttribute("data-f"), any = f === "all" || rows().some(function (r) { return match(r, f); });
+      c.hidden = !any; if (any && f !== "all") live++;
+    });
+    var cg = b.querySelector(".x-iw__chips"); if (cg && !live) cg.hidden = true;
+    cnt.textContent = "Showing " + items.length + " of " + items.length + " items";
+    var nx = (d.next_to_watch || []).map(str).filter(Boolean), nb = b.querySelector(".x-iw__next");
+    if (nb) {
+      if (nx.length) { var ul = nb.querySelector("ul"); ul.innerHTML = ""; nx.forEach(function (s) { ul.appendChild(el("li", null, s)); }); }
+      else { nb.hidden = true; nb.parentNode.style.justifyContent = "flex-end"; }
+    }
+    return true;
+  }
+
+  // sample stays until the data arrives; fetched when the board nears the viewport
+  var BASE = window.__mxsgBase || "";
+  var PAGES = (function () { var m = /\/(site2027[\w-]*)\/$/.exec(BASE); return m ? "https://brief.momentumxsg.com/" + m[1] + "/data/" : ""; })();
+  function get(u) { return fetch(u, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error("indicators " + r.status); return r.json(); }); }
+  function load() {
+    var local = BASE + "data/indicators.json";
+    var p = (!PAGES || PAGES === BASE + "data/") ? get(local) : get(PAGES + "indicators.json").catch(function () { return get(local); });
+    return p.then(render, function (e) { if (window.console) console.warn(e); return false; });
+  }
+  if (!BASE) { play(); return; }
+  if ("IntersectionObserver" in window) {
+    var lo = new IntersectionObserver(function (en) {
+      if (en.some(function (x) { return x.isIntersecting; })) { lo.disconnect(); load().then(play); }
+    }, { rootMargin: "700px 0px" });
+    lo.observe(b);
+  } else load().then(play);
 })();
 
-/* Preview 2027: Indicators in hindsight timeline (plays once on scroll; static with reduced motion) */
+/* 2027: Indicators in hindsight timeline (plays once on scroll; static with reduced motion) */
 (function () {
   var tl = document.getElementById("x-hs-tl");
   if (!tl || window.__mxsgHs) return;

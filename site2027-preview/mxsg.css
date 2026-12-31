@@ -952,6 +952,10 @@ html.mxsg-on body { padding-top: 0 !important; }
 #mxsg-root .x-iw__dot--ev::before { border-radius: 3px; transform: rotate(45deg); background: #fff; }
 #mxsg-root .x-iw__dot--ev b, #mxsg-root .x-iw__dot--ev span { transform: translateX(-100%); }
 #mxsg-root .x-iw__dot.is-dim { opacity: .28; }
+#mxsg-root .x-iw__dot--na { color: #9aa6b8; }
+#mxsg-root .x-iw__tr--na, #mxsg-root .x-iw__na { color: var(--x-muted); font-weight: 600; }
+#mxsg-root .x-iw__link { color: var(--x-cyan); text-decoration: underline; text-underline-offset: 3px; }
+#mxsg-root .x-iw__meter[hidden], #mxsg-root .x-iw__tl[hidden], #mxsg-root .x-iw__chips[hidden], #mxsg-root .x-iw__chips .x-chipb[hidden], #mxsg-root .x-iw__next[hidden] { display: none !important; }
 #mxsg-root .x-js .x-iw__tl:not(.is-play)::before { transform: scaleX(0); }
 #mxsg-root .x-js .x-iw__tl:not(.is-play) .x-iw__dot { opacity: 0; transform: translateY(8px); }
 

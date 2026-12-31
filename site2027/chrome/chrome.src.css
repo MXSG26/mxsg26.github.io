@@ -401,3 +401,94 @@ html.mxc-on:not(.mxsg-on) .mx-share :is(.mx-share__copy, .mx-share__brief):hover
 @media (max-width: 860px) { .mxc .x-foot__grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .mxc .x-foot__grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .mxc *, html.mxc-on #page article.blog-item { transition: none !important; } }
+
+/* ===== Preview 2027: Uiverse-style buttons, cards and contact form ===== */
+/* buttons: shine sweep, azure and cyan glow, press scale (header CTA, native Squarespace buttons, page buttons) */
+html.mxc-on:not(.mxsg-on) .mxc .x-btn,
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button),
+html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark) {
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: background .16s cubic-bezier(.23,1,.32,1), border-color .16s cubic-bezier(.23,1,.32,1), color .16s cubic-bezier(.23,1,.32,1), box-shadow .25s cubic-bezier(.23,1,.32,1), scale .16s cubic-bezier(.23,1,.32,1) !important;
+}
+html.mxc-on:not(.mxsg-on) .mxc .x-btn::before,
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button)::before,
+html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark)::before {
+  content: ""; position: absolute; top: 0; left: -120%; width: 60%; height: 100%; z-index: -1; pointer-events: none; display: block;
+  background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,.35) 50%, transparent 100%); transform: skewX(-20deg); transition: left .6s ease;
+}
+@media (hover: hover) {
+  html.mxc-on:not(.mxsg-on) .mxc .x-btn:hover::before,
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button):hover::before,
+  html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark):hover::before { left: 140%; }
+  html.mxc-on:not(.mxsg-on) .mxc .x-btn--blue:hover,
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-system-button, .form-submit-button):hover,
+  html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy):hover { box-shadow: 0 0 0 1px rgba(94,200,255,.55), 0 10px 34px rgba(47,128,255,.55), 0 0 24px rgba(94,200,255,.35) !important; }
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-button-element--secondary, .sqs-button-element--tertiary):hover,
+  html.mxc-on:not(.mxsg-on) .mxp :is(.btn-out, .btn-dark):hover { box-shadow: 0 0 0 1px rgba(94,200,255,.35), 0 8px 26px rgba(47,128,255,.3), 0 0 18px rgba(94,200,255,.2) !important; }
+}
+html.mxc-on:not(.mxsg-on) .mxc .x-btn:active,
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button):active,
+html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark):active { scale: .98; }
+
+/* cards: lift 4px and a cursor-following spotlight (--mx/--my set in chrome.js) */
+html.mxc-on:not(.mxsg-on) #page article.blog-item, html.mxc-on:not(.mxsg-on) .mxp .bento {
+  transition: border-color .22s cubic-bezier(.23,1,.32,1), transform .22s cubic-bezier(.23,1,.32,1), box-shadow .22s cubic-bezier(.23,1,.32,1) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  html.mxc-on:not(.mxsg-on) #page article.blog-item:hover {
+    transform: translateY(-4px) !important; border-color: rgba(94,200,255,.35) !important;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(47,128,255,.15) !important;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(47,128,255,.18), transparent 60%), rgba(18,26,46,.6) !important;
+  }
+  html.mxc-on:not(.mxsg-on) .mxp .bento:hover {
+    transform: translateY(-4px); border-color: rgba(94,200,255,.35) !important;
+    box-shadow: 0 18px 40px rgba(0,0,0,.45), 0 0 0 1px rgba(47,128,255,.15), inset 0 0 60px rgba(47,128,255,.08);
+  }
+}
+
+/* contact form: dark glass fields, cyan focus ring, labels above with an accent that animates on focus */
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item { position: relative; }
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="hidden"]):not([tabindex="-1"]), select, textarea, .field-element) {
+  background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,0)), rgba(10,15,28,.72) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255,255,255,.14) !important; border-radius: 14px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04) !important;
+  transition: border-color .2s cubic-bezier(.23,1,.32,1), box-shadow .2s cubic-bezier(.23,1,.32,1), background-color .2s ease !important;
+}
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) :is(input, select, textarea, .field-element):focus {
+  outline: none !important; border-color: #5EC8FF !important;
+  box-shadow: 0 0 0 4px rgba(94,200,255,.18), 0 0 22px rgba(47,128,255,.25), inset 0 1px 0 rgba(255,255,255,.05) !important;
+  background-color: rgba(12,20,38,.85) !important;
+}
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item :is(label.title, legend) {
+  position: relative; display: inline-block; margin: 0 0 10px !important; padding: 0 0 6px !important;
+  transition: color .2s ease, transform .2s cubic-bezier(.23,1,.32,1);
+}
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item :is(label.title, legend)::after {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 18px; border-radius: 2px;
+  background: linear-gradient(90deg, #2F80FF, #5EC8FF); opacity: .45; transition: width .25s cubic-bezier(.23,1,.32,1), opacity .25s ease;
+}
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item:focus-within :is(label.title, legend) { transform: translateY(-2px); }
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item:focus-within :is(label.title, legend),
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item:focus-within :is(label.title, legend) :is(.title, span:not(.required)) { color: #5EC8FF !important; }
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item:focus-within :is(label.title, legend)::after { width: 100%; opacity: 1; }
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item .caption { transition: color .2s ease; }
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .field:focus-within .caption,
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .field:focus-within .caption-text { color: #5EC8FF !important; }
+html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-button-wrapper button { min-width: 180px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.mxc-on:not(.mxsg-on) .mxc .x-btn, html.mxc-on:not(.mxsg-on) .mxc .x-btn::before,
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button),
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button)::before,
+  html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark), html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark)::before,
+  html.mxc-on:not(.mxsg-on) #page article.blog-item, html.mxc-on:not(.mxsg-on) .mxp .bento,
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) :is(input, select, textarea, .field-element, label, legend),
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item :is(label.title, legend)::after { transition: none !important; }
+  html.mxc-on:not(.mxsg-on) .mxc .x-btn::before,
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-button-element, .sqs-button-element--primary, .sqs-button-element--secondary, .sqs-button-element--tertiary, .sqs-system-button, .form-submit-button)::before,
+  html.mxc-on:not(.mxsg-on) .mxp :is(.btn-light, .btn-navy, .btn-out, .btn-dark)::before { display: none; }
+  html.mxc-on:not(.mxsg-on) #page article.blog-item:hover, html.mxc-on:not(.mxsg-on) .mxp .bento:hover { transform: none !important; }
+  html.mxc-on:not(.mxsg-on) .mxc .x-btn:active, html.mxc-on:not(.mxsg-on) #page :is(.sqs-system-button, .form-submit-button, .sqs-block-button-element):active { scale: none; }
+  html.mxc-on:not(.mxsg-on) #page :is(.sqs-block-form, .form-wrapper) .form-item:focus-within :is(label.title, legend) { transform: none; }
+}

@@ -1,8 +1,10 @@
-name: Refresh preview advisory, Outlook and hazard data
+name: Refresh site advisory, Outlook, indicators and hazard data
 
-# Daily at 11:00 UTC (6 AM Central in winter, 5 AM in summer): State Department advisories and the latest
-# Weekly Risk Outlook. Every 30 minutes: FAA airport delays only (the FAA feed has no CORS, so the page cannot
-# read it directly). Each run commits only files whose content changed. Also on demand from the Actions tab.
+# Daily at 11:00 UTC (6 AM Central in winter, 5 AM in summer): State Department advisories, the latest
+# Weekly Risk Outlook card and its indicators board. Every 30 minutes: FAA airport delays only (the FAA feed has
+# no CORS, so the page cannot read it directly). Builders write the live data folder, site2027/data/, which the
+# homepage reads from GitHub Pages (brief.momentumxsg.com/site2027/data/). The same files are copied to
+# site2027-preview/data/ so the preview keeps working. Each run commits only files whose content changed.
 on:
   schedule:
     - cron: "0 11 * * *"
@@ -29,23 +31,35 @@ jobs:
       - name: State Department travel advisories
         if: github.event_name != 'schedule' || github.event.schedule == '0 11 * * *'
         continue-on-error: true
-        working-directory: site2027-preview/data
+        working-directory: site2027/data
         run: python3 build_advisories.py
 
       - name: Latest Weekly Risk Outlook
         if: github.event_name != 'schedule' || github.event.schedule == '0 11 * * *'
         continue-on-error: true
-        working-directory: site2027-preview/data
+        working-directory: site2027/data
         run: python3 build_outlook.py
+
+      - name: Indicators from the latest Weekly Risk Outlook
+        if: github.event_name != 'schedule' || github.event.schedule == '0 11 * * *'
+        continue-on-error: true
+        working-directory: site2027/data
+        run: python3 build_indicators.py
 
       - name: FAA airport delays
         continue-on-error: true
-        working-directory: site2027-preview/data
+        working-directory: site2027/data
         run: python3 build_hazards.py
+
+      - name: Copy to the preview folder
+        run: |
+          for f in advisories.json outlook.json indicators.json hazards.json; do
+            if [ -f "site2027/data/$f" ]; then cp "site2027/data/$f" "site2027-preview/data/$f"; fi
+          done
 
       - name: Commit changed data
         run: |
-          git add site2027-preview/data/advisories.json site2027-preview/data/outlook.json site2027-preview/data/hazards.json
+          git add site2027/data/*.json site2027-preview/data/*.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0
@@ -53,9 +67,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           if git diff --cached --name-only | grep -qv 'hazards.json'; then
-            msg="Refresh preview advisory and Outlook data"
+            msg="Refresh site advisory, Outlook and indicators data"
           else
-            msg="Refresh preview FAA airport delays"
+            msg="Refresh FAA airport delays"
           fi
           git commit -m "$msg"
           for i in 1 2 3; do

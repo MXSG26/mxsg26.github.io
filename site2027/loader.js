@@ -4,8 +4,9 @@
   if (window.__mxsgLoader) return;
   window.__mxsgLoader = true;
   var d = document, me = d.currentScript;
-  if (!me) { var all = d.getElementsByTagName("script"); for (var i = all.length - 1; i >= 0; i--) if (/site2027\/loader\.js/.test(all[i].src)) { me = all[i]; break; } }
+  if (!me) { var all = d.getElementsByTagName("script"); for (var i = all.length - 1; i >= 0; i--) if (/\/site2027\/loader\.js/.test(all[i].src)) { me = all[i]; break; } }
   var BASE = me.src.replace(/loader\.js(\?.*)?$/, "");
+  window.__mxsgBase = BASE; // mxsg.js loads data/ files relative to the bundle
   var V = "";
   var root = d.getElementById("mxsg-root");
   if (!root) { root = d.createElement("div"); root.id = "mxsg-root"; me.parentNode.insertBefore(root, me); }
@@ -19,6 +20,28 @@
     "#mxsg-root{display:block;min-height:100vh;background:#0A0F1C}";
   head.appendChild(pre);
 
+  // structured data for search: who MXSG is (no phone, no street address)
+  if (!d.getElementById("mxsg-ld")) {
+    var ld = d.createElement("script");
+    ld.type = "application/ld+json"; ld.id = "mxsg-ld";
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": ["Organization", "ProfessionalService"],
+      "@id": "https://www.momentumxsg.com/#organization",
+      "name": "MomentumX Strategy Group",
+      "alternateName": "MXSG",
+      "url": "https://www.momentumxsg.com",
+      "email": "info@momentumxsg.com",
+      "logo": "https://brief.momentumxsg.com/assets/img/MXSG_mark_refined.png",
+      "image": "https://brief.momentumxsg.com/assets/img/MXSG_mark_refined.png",
+      "description": "Practitioner-led intelligence firm providing travel risk intelligence, event intelligence, protective intelligence support for executive protection teams, and strategy and advisory.",
+      "areaServed": { "@type": "Place", "name": "Worldwide" },
+      "knowsAbout": ["Travel risk intelligence", "Event risk intelligence", "Protective intelligence", "Indicators and warnings", "Destination risk assessment"],
+      "sameAs": ["https://www.linkedin.com/company/momentumxsg"]
+    });
+    head.appendChild(ld);
+  }
+
   function link(rel, href, cross) {
     var l = d.createElement("link"); l.rel = rel; l.href = href; if (cross) l.crossOrigin = "anonymous"; head.appendChild(l); return l;
   }
@@ -26,6 +49,7 @@
   link("preconnect", "https://fonts.gstatic.com", true);
   link("stylesheet", "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Inter:wght@400;500;600;800&display=swap");
   var css = link("stylesheet", BASE + "mxsg.css" + V);
+  var pl = d.createElement("link"); pl.rel = "preload"; pl.as = "script"; pl.href = BASE + "mxsg.js" + V; head.appendChild(pl); // download in parallel with the markup
   var cssReady = new Promise(function (res) { css.onload = res; css.onerror = res; setTimeout(res, 4000); });
 
   // let the embed span the full page: clear the theme's padding, widths, grids and transforms above it
