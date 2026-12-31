@@ -91,6 +91,27 @@ layer has its own legend and source line and fails on its own with a short messa
 - State card and Trip Risk Snapshot (domestic) now add one line each for earthquakes, wildfires and airport delays in the
   chosen state, if any, and the same lines go into the request summary.
 
+## Added Dec 30, 2026 (evening): Indicators in Hindsight and Build Your Brief
+
+- Indicators in hindsight (section #hindsight, after #indicators): case study of the U.S. strike on the Port of Havana,
+  Dec 28, 2026. Vertical timeline that draws in on scroll (static with reduced motion), each item with date, days before,
+  indicator, what it pointed to, source link and a conservative Admiralty grade (tooltips). Items and sources:
+  Dec 21 more personnel to Guantanamo (AP, B2); Dec 22 SOUTHCOM maritime and amphibious training near Guantanamo
+  (AP quoting SOUTHCOM, B1); Dec 24 expeditionary sea base USS Hershel "Woody" Williams filmed off Cuba (CNN, AFP, B2;
+  the brief said "amphibious ship", reworded to what the sources say); Dec 25 FAA "special operations" reroutes, shown as
+  DISCOUNTED (FAA advisory plus FlightQuant: same routes ran since Dec 12 with a Palm Beach VIP restriction, C4);
+  Dec 25 to 26 at least 22 KC-135 and KC-46 tankers to MacDill and Cecil (AFP flight-data review, B2); Dec 26 three HC-130J
+  rescue aircraft from Moody AFB to the Florida Keys (AFP, B2); Dec 28 strike (war.gov). Takeaway line, method note
+  and "Request an indicators brief" (data-req). No casualty content.
+- Build your brief (section #build, after #hindsight): who, where (countries from advisories.json plus U.S. states),
+  what, when. Live preview names the product (Travel Risk Intelligence Brief, extended stay variant for relocation;
+  Event Threat Matrix and Mitigation Plan for conferences and public events; Protective Intelligence Support Package for
+  EP team support), lists sections (six domains, routes and safe havens, evacuation planning at Level 3 to 4 or Severe and
+  Extreme NWS alerts, indicators and warnings, monitoring cadence, after-action report for events, EP and mission trips),
+  shows the State Department level or live NWS alert count, and delivery timing with a target date. No prices.
+  "Request this brief" carries every selection in data-req. Note: it overlaps the older "Build your intelligence package"
+  configurator (#package); pick one before go-live.
+
 ## Daily data refresh and go-live note
 
 .github/workflows/refresh-advisories.yml runs data/build_advisories.py and data/build_outlook.py daily at 11:00 UTC

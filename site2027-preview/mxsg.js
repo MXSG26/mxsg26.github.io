@@ -1797,6 +1797,108 @@
   $("x-advtog-d").addEventListener("click", function () { setMode(true); });
   if (location.hash === "#domestic") setMode(true);
 
+  /* ---- Build Your Brief: assembles the product from who, where, what and when ---- */
+  (function () {
+    var f = $("x-bb-form"); if (!f) return;
+    var wIn = $("x-bb-where"), dl = $("x-bb-dl"), bs = $("x-bb-s"), be = $("x-bb-e"), dlDone = false;
+    usDatalist(dl);
+    function addCountries() {
+      if (dlDone || !DATA) return; dlDone = true;
+      var first = dl.firstChild;
+      DATA.countries.forEach(function (c) { var o = el("option"); o.value = c.name; dl.insertBefore(o, first); });
+    }
+    wIn.addEventListener("focus", function () { loadData().then(function () { addCountries(); update(); }, function () {}); });
+    bs.min = be.min = today();
+    bs.addEventListener("change", function () { if (bs.value) be.min = bs.value; });
+    function val(n) { var x = f.querySelector('input[name="' + n + '"]:checked'); return x ? x.value : ""; }
+    function where() {
+      var raw = wIn.value; if (!raw.trim()) return null;
+      var usOnly = US_SUFFIX.test(norm(raw)), r = usOnly ? null : find(raw);
+      if (r) return { c: r, name: r.name };
+      var st = usFind(raw); if (st) return { s: st, name: st.name + ", USA" };
+      return null;
+    }
+    function addDays(iso, n) { var p = iso.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] + n); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+    var SIX = "Six-domain assessment: personal security, cyber and digital, health and medical, geopolitical, criminal and kidnap for ransom, infrastructure and logistics";
+    function build(who, wh, what, pl, high) {
+      var ep = who === "EP team support", ev = !ep && (what === "Public event" || what === "Conference or summit"), rel = what === "Relocation or extended stay";
+      var name = ep ? "Protective Intelligence Support Package" : ev ? "Event Threat Matrix and Mitigation Plan" : rel ? "Travel Risk Intelligence Brief, extended stay" : "Travel Risk Intelligence Brief";
+      var secs = [SIX];
+      if (ep) secs.push("Advance work report for each location", "Principal threat profile", "Staff intelligence briefing for the detail");
+      if (ev) secs.push("Threat matrix scoring each scenario by likelihood and impact", "Mitigation plan for the priority scenarios");
+      if (who === "Executive" && !ep) secs.push("Executive threat assessment");
+      if (rel) secs.push("Neighborhood and housing area assessment");
+      if (what === "Mission trip") secs.push("Health and medical access near each site, including the nearest capable hospital");
+      secs.push(ev ? "Routes, rally points and safe havens around the venue" : "Secure routes and safe havens");
+      if (high) secs.push("Evacuation planning");
+      secs.push(ev ? "Indicators and warnings in the run-up to the event" : "Indicators and warnings for your dates");
+      if (!ep && !ev) secs.push("Five priority actions");
+      secs.push(ep ? "Monitoring cadence: monitoring on the move, throughout the detail" :
+        ev ? "Monitoring cadence: through the event, with an event-day watch" :
+        rel ? "Monitoring cadence: through the stay, with alerts if conditions change" :
+        high ? "Monitoring cadence: Daily Monitoring Digest while you are there, then 30 days of monitoring after travel" :
+        "Monitoring cadence: 30 days of monitoring after travel, with alerts if conditions change");
+      if (ep || ev || what === "Mission trip") secs.push("After-action report");
+      var when = ep ? "Before the advance team arrives, then daily updates" : ev ? "At least 5 days before the event, with an update in the final 48 hours" :
+        rel ? "Before the move, then monthly updates" : "48 to 72 hours before departure";
+      var lead = ep ? 3 : ev ? 5 : rel ? 7 : 2;
+      if (wh) when += " (by " + fmtDay(addDays(wh, -lead)) + ")";
+      if (wh && wh <= addDays(today(), 3)) when += ". Short notice: a 48-hour rapid assessment is available.";
+      else when += ".";
+      return { name: name, secs: secs, when: when };
+    }
+    var seq = 0;
+    function update() {
+      var who = val("bb-who"), what = val("bb-what"), pl = where(), s = bs.value, e = be.value, my = ++seq;
+      var bad = s && e && e < s;
+      $("x-bb-e-e").textContent = bad ? "The end date is before the start date." : "";
+      if (bad) be.setAttribute("aria-invalid", "true"); else be.removeAttribute("aria-invalid");
+      var dates = s ? fmtDay(s) + (e && !bad ? " to " + fmtDay(e) : "") : "";
+      var left = [who, pl, what, s && !bad].filter(function (x) { return !x; }).length;
+      var placeLine = "", high = false, box = $("x-bb-place");
+      if (pl && pl.c) {
+        high = pl.c.level >= 3;
+        band($("x-bb-band"), pl.c.level, lvText(pl.c));
+        $("x-bb-lv").textContent = "U.S. State Department advisory for " + pl.c.name + ", updated " + fmtDay(pl.c.date) + ".";
+        placeLine = "State Department advisory: " + lvText(pl.c) + " (updated " + fmtDay(pl.c.date) + ")";
+        box.hidden = false;
+      } else if (pl && pl.s) {
+        if (NWS) {
+          var a = stateAlerts(pl.s.code); high = a.sv >= 3;
+          band($("x-bb-band"), a.sv, a.n ? a.n + (a.n === 1 ? " active NWS alert" : " active NWS alerts") + ", highest " + SVN[a.sv] : "No active NWS alerts");
+          $("x-bb-lv").textContent = "National Weather Service alerts for " + pl.s.name + ", live as of " + fmtTime(NWS.at) + ". Current conditions, not a forecast for your dates.";
+          placeLine = "Active NWS alerts at request time: " + a.n + (a.n ? " (highest: " + SVN[a.sv] + ")" : "");
+        } else {
+          band($("x-bb-band"), 0, "Checking live alerts");
+          $("x-bb-lv").textContent = "Loading current National Weather Service alerts.";
+          placeLine = "Active NWS alerts: not loaded at request time";
+          loadNws().then(function () { if (my === seq) update(); }, function () {
+            if (my !== seq) return; band($("x-bb-band"), 0, "Live alerts unavailable"); $("x-bb-lv").textContent = "Live National Weather Service alerts could not load right now.";
+          });
+        }
+        box.hidden = false;
+      } else box.hidden = true;
+      var b = build(who, s, what, pl, high);
+      $("x-bb-name").textContent = b.name;
+      var forTxt = [who ? "For: " + who : "", pl ? "Where: " + pl.name : "", what ? "What: " + what : "", dates ? "When: " + dates : ""].filter(Boolean).join(". ");
+      $("x-bb-for").textContent = forTxt ? forTxt + "." : "Make your choices to fill in the details.";
+      var ul = $("x-bb-secs"); ul.textContent = "";
+      b.secs.forEach(function (x) { ul.appendChild(el("li", null, x)); });
+      $("x-bb-when").textContent = b.when;
+      $("x-bb-steps").textContent = left ? left + (left === 1 ? " choice left" : " of 4 choices left") : "All four choices made. Request it as built, or tell us what to change.";
+      var req = $("x-bb-req");
+      req.setAttribute("data-req-subject", "Brief request: " + b.name + (pl ? ", " + pl.name : "") + (dates ? ", " + dates : ""));
+      req.setAttribute("data-req-summary", "Request: " + b.name +
+        "\nWho: " + (who || "Not chosen") + "\nWhere: " + (pl ? pl.name : (wIn.value.trim() ? wIn.value.trim() + " (not in the list)" : "Not chosen")) +
+        "\nWhat: " + (what || "Not chosen") + "\nWhen: " + (dates || "Not chosen") + (placeLine ? "\n" + placeLine : "") +
+        "\nSections:\n" + b.secs.map(function (x) { return "- " + x; }).join("\n") + "\nDelivery: " + b.when);
+    }
+    f.addEventListener("input", update);
+    f.addEventListener("change", update);
+    f.addEventListener("submit", function (e) { e.preventDefault(); });
+    update();
+  })();
+
   /* Latest Weekly Risk Outlook card: baked into the markup, refreshed from outlook.json */
   (function () {
     var card = $("x-lt"); if (!card) return;
@@ -1843,5 +1945,18 @@
   var io = new IntersectionObserver(function (en) {
     if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); tl.classList.add("is-play"); }
   }, { threshold: 0.35 });
+  io.observe(tl);
+})();
+
+/* Preview 2027: Indicators in hindsight timeline (plays once on scroll; static with reduced motion) */
+(function () {
+  var tl = document.getElementById("x-hs-tl");
+  if (!tl || window.__mxsgHs) return;
+  window.__mxsgHs = true;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !("IntersectionObserver" in window)) { tl.classList.add("is-play"); return; }
+  var io = new IntersectionObserver(function (en) {
+    if (en.some(function (x) { return x.isIntersecting; })) { io.disconnect(); tl.classList.add("is-play"); }
+  }, { threshold: 0.15 });
   io.observe(tl);
 })();
