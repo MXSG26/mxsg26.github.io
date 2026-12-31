@@ -63,10 +63,38 @@ Hark scheduled task) could be set up later.
   a 390px phone (this was already the case before these changes).
 - "How we work" Reach line no longer mentions the Upper Midwest.
 
+## Added Dec 30, 2026 (evening): live hazard layers on the domestic map
+
+Layer chips above the domestic map: Weather alerts (on by default), Earthquakes, Wildfires, Airport delays. Markers are
+drawn on the same Albers map (Alaska, Hawaii and Puerto Rico insets included). Hover shows a tip; click or tap opens a
+hazard card (facts, official link, "Request a travel or event brief" with data-req subject "Brief request: <place> hazard"
+and a summary of the facts). A "List the hazards" disclosure under the map gives keyboard access to every marker. Each
+layer has its own legend and source line and fails on its own with a short message; the map and other layers keep working.
+
+- Earthquakes: live in the browser from USGS https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson
+  (CORS *). Kept when the USGS place names a U.S. state or territory (two-letter code or state name) and the point lies in
+  U.S. bounds, which drops Mexico, Canada and the country of Georgia. Circle size by magnitude.
+- Wildfires: live in the browser from NIFC WFIGS Current Wildland Fire Incident Locations,
+  https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query
+  (CORS *), where IncidentTypeCategory='WF' AND IncidentSize>=100 AND (PercentContained IS NULL OR PercentContained<100).
+  The service has no InciWeb link field, so the card links to the NIFC dataset page. Some small incidents keep a null
+  containment for months; the card says "Not reported".
+- Airport delays: FAA NAS Status https://nasstatus.faa.gov/api/airport-status-information sends no CORS headers, so it is
+  baked: data/build_hazards.py writes data/hazards.json, and the workflow runs it about every 30 minutes (GitHub cron can
+  run late). It writes and commits only when the delay list changes, so the page shows "Last change recorded <time>.
+  Checked about every 30 minutes." NOTAM closures that only restrict some traffic (CLSD TO NON SKED TRANSIENT GA and
+  similar) are skipped; full closures, ground stops, ground delay programs and arrival or departure delays are kept.
+  Coordinates come from data/airports_us.json (OurAirports, public domain: 520 U.S. large and scheduled medium airports);
+  unknown codes are looked up in the full OurAirports list at build time. Virgin Islands and Guam airports appear in the
+  list but not on the map.
+- Weather alerts chip off: states go neutral; the state card still shows NWS alerts.
+- State card and Trip Risk Snapshot (domestic) now add one line each for earthquakes, wildfires and airport delays in the
+  chosen state, if any, and the same lines go into the request summary.
+
 ## Daily data refresh and go-live note
 
 .github/workflows/refresh-advisories.yml runs data/build_advisories.py and data/build_outlook.py daily at 11:00 UTC
-(6 AM Central in winter) and on demand, and commits advisories.json and outlook.json only when they changed
+(6 AM Central in winter) and on demand, and data/build_hazards.py (FAA delays) every 30 minutes and on every run, and commits advisories.json, outlook.json and hazards.json only when they changed
 (build_advisories.py now leaves the file alone when no advisory changed, and refuses to write if the feed parses to
 fewer than 150 destinations).
 

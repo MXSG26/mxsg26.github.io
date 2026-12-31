@@ -503,6 +503,15 @@
               </div>
               </div>
               <div class="x-adv-pane" id="domestic" hidden>
+                <div class="x-hz__bar">
+                  <div class="x-hz__chips" role="group" aria-label="Map layers">
+                    <button type="button" class="x-chipb x-hz__chip" data-layer="wx" aria-pressed="true"><i class="x-hz__k x-hz__k--wx" aria-hidden="true"></i>Weather alerts</button>
+                    <button type="button" class="x-chipb x-hz__chip" data-layer="eq" aria-pressed="false"><i class="x-hz__k x-hz__k--eq" aria-hidden="true"></i>Earthquakes</button>
+                    <button type="button" class="x-chipb x-hz__chip" data-layer="fire" aria-pressed="false"><i class="x-hz__k x-hz__k--fire" aria-hidden="true"></i>Wildfires</button>
+                    <button type="button" class="x-chipb x-hz__chip" data-layer="air" aria-pressed="false"><i class="x-hz__k x-hz__k--air" aria-hidden="true"></i>Airport delays</button>
+                  </div>
+                  <p class="x-hz__status" id="x-hz-status" aria-live="polite"></p>
+                </div>
                 <div class="x-adv">
                   <div class="x-adv__map x-glass">
                     <div class="x-adv__stage x-us__stage" id="x-us-stage">
@@ -517,14 +526,32 @@
                     <span class="x-band" id="x-us-band"><i aria-hidden="true"></i><em></em></span>
                     <p class="x-adv__date" id="x-us-date"></p>
                     <ul class="x-adv__parts x-us__ev" id="x-us-ev" hidden></ul>
+                    <ul class="x-adv__parts x-hz__inst" id="x-us-hz" aria-label="Other live hazards in this state" hidden></ul>
                     <div class="x-adv__acts">
                       <a class="x-btn x-btn--blue" id="x-us-req" href="https://www.momentumxsg.com/contact" target="_blank" rel="noopener" data-req data-req-subject="Domestic brief request" data-req-summary="Request: Domestic event or travel brief">Request an event or travel brief</a>
                       <a class="x-more" id="x-us-off" href="https://www.weather.gov/alerts" target="_blank" rel="noopener">NWS alerts</a>
                     </div>
                   </div>
-                  <p class="x-adv__empty">Select a state on the map or in the search to see its active alerts.</p>
+                  <div class="x-adv__card x-glass x-hz__card" id="x-hz-card" role="region" aria-label="Hazard details" aria-live="polite" hidden>
+                    <button type="button" class="x-wcard__x" id="x-hz-close" aria-label="Close hazard details">×</button>
+                    <p class="x-adv__k" id="x-hz-k">Hazard</p>
+                    <h3 id="x-hz-name"></h3>
+                    <p class="x-adv__date" id="x-hz-date"></p>
+                    <ul class="x-adv__parts x-hz__facts" id="x-hz-facts"></ul>
+                    <div class="x-adv__acts">
+                      <a class="x-btn x-btn--blue" id="x-hz-req" href="https://www.momentumxsg.com/contact" target="_blank" rel="noopener" data-req data-req-subject="Brief request: hazard" data-req-summary="Request: Travel or event brief">Request a travel or event brief</a>
+                      <a class="x-more" id="x-hz-off" href="https://www.usgs.gov/" target="_blank" rel="noopener">Official source</a>
+                    </div>
+                  </div>
+                  <p class="x-adv__empty">Select a state, or a hazard marker, on the map or in the lists to see details.</p>
                 </div>
-                <div class="x-adv__foot">
+                <details class="x-hz__more" id="x-hz-more" hidden>
+                  <summary id="x-hz-sum">List the hazards on the map</summary>
+                  <ul class="x-hz__list" id="x-hz-list" aria-label="Hazards on the map"></ul>
+                </details>
+                <div class="x-adv__foot x-hz__foot">
+                  <div class="x-hz__lg" data-lg="wx">
+                  <p class="x-hz__lt">Weather alerts</p>
                   <ul class="x-adv__legend" aria-label="Highest alert severity in the state">
                     <li><i class="x-lv4" aria-hidden="true"></i><b>Extreme</b></li>
                     <li><i class="x-lv3" aria-hidden="true"></i><b>Severe</b></li>
@@ -533,8 +560,36 @@
                     <li><i class="x-lv0" aria-hidden="true"></i><b>None active</b></li>
                   </ul>
                   <p class="x-adv__src" id="x-us-src">Source: National Weather Service, live</p>
+                  </div>
+                  <div class="x-hz__lg" data-lg="eq" hidden>
+                    <p class="x-hz__lt">Earthquakes, past day, magnitude 2.5 and up</p>
+                    <ul class="x-adv__legend x-hz__lgl" aria-label="Circle size by magnitude">
+                      <li><svg width="14" height="14" viewBox="0 0 28 28" aria-hidden="true"><circle class="x-hz__eq" cx="14" cy="14" r="5"/></svg><b>M2.5</b></li>
+                      <li><svg width="20" height="20" viewBox="0 0 28 28" aria-hidden="true"><circle class="x-hz__eq" cx="14" cy="14" r="9"/></svg><b>M4</b></li>
+                      <li><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><circle class="x-hz__eq" cx="14" cy="14" r="13"/></svg><b>M5 and up</b></li>
+                    </ul>
+                    <p class="x-adv__src" id="x-hz-src-eq">Source: USGS, live</p>
+                  </div>
+                  <div class="x-hz__lg" data-lg="fire" hidden>
+                    <p class="x-hz__lt">Wildfires, 100 acres or more, not fully contained</p>
+                    <ul class="x-adv__legend x-hz__lgl" aria-label="Marker size by fire size">
+                      <li><svg width="14" height="14" viewBox="0 0 28 28" aria-hidden="true"><path class="x-hz__fire" d="M14 6l7 13H7z"/></svg><b>Under 1,000 acres</b></li>
+                      <li><svg width="22" height="22" viewBox="0 0 28 28" aria-hidden="true"><path class="x-hz__fire" d="M14 2l11 20H3z"/></svg><b>10,000 acres and up</b></li>
+                    </ul>
+                    <p class="x-adv__src" id="x-hz-src-fire">Source: NIFC, live</p>
+                  </div>
+                  <div class="x-hz__lg" data-lg="air" hidden>
+                    <p class="x-hz__lt">Airport delays, FAA</p>
+                    <ul class="x-adv__legend x-hz__lgl" aria-label="Delay type">
+                      <li><i class="x-hz__a x-hz__a--closure" aria-hidden="true"></i><b>Closure</b></li>
+                      <li><i class="x-hz__a x-hz__a--stop" aria-hidden="true"></i><b>Ground stop</b></li>
+                      <li><i class="x-hz__a x-hz__a--gdp" aria-hidden="true"></i><b>Ground delay</b></li>
+                      <li><i class="x-hz__a x-hz__a--delay" aria-hidden="true"></i><b>Arrival or departure delay</b></li>
+                    </ul>
+                    <p class="x-adv__src" id="x-hz-src-air">Source: FAA</p>
+                  </div>
                 </div>
-                <p class="x-us__note">Color shows the most severe active alert in each state. A deeper shade means more alerts. Land alerts only; marine zone alerts are not counted.</p>
+                <p class="x-us__note">State color shows the most severe active weather alert. A deeper shade means more alerts. Land alerts only; marine zone alerts are not counted. Earthquakes and wildfires are read live from USGS and NIFC when you turn them on. Airport delays come from the FAA status feed, checked about every 30 minutes, so they can trail what is happening at the airport.</p>
               </div>
               <div class="x-adv__row">
                 <div class="x-adv__pick x-glass" id="x-adv-pick">
@@ -593,6 +648,7 @@
                     <span class="x-band" id="x-snap-band"><i aria-hidden="true"></i><em></em></span>
                     <p class="x-adv__date" id="x-snap-date"></p>
                     <ul class="x-adv__parts x-us__ev" id="x-snap-ev" hidden></ul>
+                    <ul class="x-adv__parts x-hz__inst" id="x-snap-hz" aria-label="Other live hazards in this state" hidden></ul>
                     <p class="x-snap__h">What we'd look at</p>
                     <ul class="x-wbrief x-snap__l" id="x-snap-lines"></ul>
                     <div class="x-adv__acts">

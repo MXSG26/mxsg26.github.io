@@ -1,9 +1,12 @@
-name: Refresh preview advisory and Outlook data
+name: Refresh preview advisory, Outlook and hazard data
 
-# Daily at 11:00 UTC (6 AM Central in winter, 5 AM in summer), and on demand from the Actions tab.
+# Daily at 11:00 UTC (6 AM Central in winter, 5 AM in summer): State Department advisories and the latest
+# Weekly Risk Outlook. Every 30 minutes: FAA airport delays only (the FAA feed has no CORS, so the page cannot
+# read it directly). Each run commits only files whose content changed. Also on demand from the Actions tab.
 on:
   schedule:
     - cron: "0 11 * * *"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,23 +27,39 @@ jobs:
           python-version: "3.12"
 
       - name: State Department travel advisories
+        if: github.event_name != 'schedule' || github.event.schedule == '0 11 * * *'
         continue-on-error: true
         working-directory: site2027-preview/data
         run: python3 build_advisories.py
 
       - name: Latest Weekly Risk Outlook
+        if: github.event_name != 'schedule' || github.event.schedule == '0 11 * * *'
         continue-on-error: true
         working-directory: site2027-preview/data
         run: python3 build_outlook.py
 
+      - name: FAA airport delays
+        continue-on-error: true
+        working-directory: site2027-preview/data
+        run: python3 build_hazards.py
+
       - name: Commit changed data
         run: |
-          git add site2027-preview/data/advisories.json site2027-preview/data/outlook.json
+          git add site2027-preview/data/advisories.json site2027-preview/data/outlook.json site2027-preview/data/hazards.json
           if git diff --cached --quiet; then
             echo "No data changes."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Refresh preview advisory and Outlook data"
-          git push
+          if git diff --cached --name-only | grep -qv 'hazards.json'; then
+            msg="Refresh preview advisory and Outlook data"
+          else
+            msg="Refresh preview FAA airport delays"
+          fi
+          git commit -m "$msg"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && exit 0
+            sleep 5
+          done
+          exit 1

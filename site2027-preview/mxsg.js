@@ -1175,6 +1175,7 @@
       if (!ok) { first.focus(); return; }
       var dates = fmtDay(fs.value) + " to " + fmtDay(fe.value), res = $("x-snap-res"), ul = $("x-snap-lines"), ev = $("x-snap-ev"), req = $("x-snap-req"), off = $("x-snap-off");
       ul.textContent = ""; ev.textContent = ""; ev.hidden = true;
+      var shz = $("x-snap-hz"); shz.textContent = ""; shz.hidden = true; form.__tok = null;
       if (r) {
         fc.value = r.name;
         $("x-snap-rname").textContent = r.name + ", " + dates;
@@ -1202,10 +1203,18 @@
           "Live National Weather Service alerts could not load right now.") + " Group: " + fg.value + ".";
         evList(ev, top);
         req.setAttribute("data-req-subject", "Trip Risk Snapshot: " + s.name + ", USA, " + dates);
-        req.setAttribute("data-req-summary", "Request: Full trip risk brief (domestic)\nDestination: " + s.name + ", USA\nDates: " + dates + "\nGroup type: " + fg.value +
-          "\nEmail: " + fm.value.trim() + "\n" + alertLine(s, a, top));
+        req.__base = "Request: Full trip risk brief (domestic)\nDestination: " + s.name + ", USA\nDates: " + dates + "\nGroup type: " + fg.value +
+          "\nEmail: " + fm.value.trim() + "\n" + alertLine(s, a, top);
+        req.setAttribute("data-req-summary", req.__base + hzSuffix(s.code));
       }
       fill(!!NWS);
+      var snapTok = {}; form.__tok = snapTok;
+      hzFill(shz, s.code);
+      hzAll().then(function () {
+        if (form.__tok !== snapTok) return;
+        hzFill(shz, s.code);
+        if (req.__base) req.setAttribute("data-req-summary", req.__base + hzSuffix(s.code));
+      });
       snapScroll(res);
       if (!NWS) loadNws().then(function () { fill(true); }, function () { fill(false); });
     }
@@ -1303,8 +1312,12 @@
     evList($("x-us-ev"), top);
     var req = $("x-us-req");
     req.setAttribute("data-req-subject", "Domestic brief request: " + st.name);
-    req.setAttribute("data-req-summary", "Request: Domestic event or travel brief\nState: " + st.name + "\n" + alertLine(st, a, top));
+    var base = "Request: Domestic event or travel brief\nState: " + st.name + "\n" + alertLine(st, a, top);
+    req.setAttribute("data-req-summary", base + hzSuffix(st.code));
+    hzFill($("x-us-hz"), st.code);
+    hzAll().then(function () { if (usSel !== st) return; hzFill($("x-us-hz"), st.code); req.setAttribute("data-req-summary", base + hzSuffix(st.code)); });
     var off = $("x-us-off"); off.textContent = "NWS alerts for " + st.name; off.href = NWS_PAGE;
+    if (hzCard) hzClose();
     usCard.hidden = false;
     Object.keys(usPaths).forEach(function (k) { usPaths[k].classList.toggle("is-sel", k === st.code); });
     if (usPaths[st.code] && usPaths[st.code].parentNode) usPaths[st.code].parentNode.appendChild(usPaths[st.code]);
@@ -1420,11 +1433,32 @@
     });
     var stage = $("x-us-stage");
     stage.textContent = ""; stage.style.aspectRatio = UW + " / " + UH; stage.appendChild(svg);
-    usPaint();
+    usSvg = svg;
+    usPaint(); hzDraw();
     var tipU = $("x-us-tip"), hot = null;
     function hide() { tipU.hidden = true; if (hot) hot.classList.remove("is-hot"); hot = null; }
+    function posTip(e) {
+      var box = stage.parentNode.getBoundingClientRect(), x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
+      var tw = tipU.offsetWidth, th = tipU.offsetHeight;
+      if (x + tw > box.width - 8) x = e.clientX - box.left - tw - 14;
+      if (y + th > box.height - 8) y = e.clientY - box.top - th - 14;
+      tipU.style.left = Math.max(8, x) + "px"; tipU.style.top = Math.max(8, y) + "px";
+    }
+    var hotM = null;
     svg.addEventListener("pointermove", function (e) {
       if (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen") return;
+      var mk = e.target.closest ? e.target.closest(".x-hz__m") : null;
+      if (mk) {
+        if (hot) { hot.classList.remove("is-hot"); hot = null; }
+        if (mk !== hotM) {
+          hotM = mk; var it = hzFind(mk.getAttribute("data-id"));
+          tipU.textContent = "";
+          if (it) { tipU.appendChild(el("b", null, it.title)); tipU.appendChild(el("span", null, it.line)); tipU.appendChild(el("small", null, "Click for details.")); }
+          tipU.hidden = !it;
+        }
+        posTip(e); return;
+      }
+      hotM = null;
       var p = e.target.closest ? e.target.closest(".x-us__s") : null;
       if (!p) { hide(); return; }
       if (p !== hot) {
@@ -1439,14 +1473,12 @@
         tipU.appendChild(el("small", null, "Click for details."));
         tipU.hidden = false;
       }
-      var box = stage.parentNode.getBoundingClientRect(), x = e.clientX - box.left + 14, y = e.clientY - box.top + 14;
-      var tw = tipU.offsetWidth, th = tipU.offsetHeight;
-      if (x + tw > box.width - 8) x = e.clientX - box.left - tw - 14;
-      if (y + th > box.height - 8) y = e.clientY - box.top - th - 14;
-      tipU.style.left = Math.max(8, x) + "px"; tipU.style.top = Math.max(8, y) + "px";
+      posTip(e);
     });
-    svg.addEventListener("pointerleave", hide);
+    svg.addEventListener("pointerleave", function () { hotM = null; hide(); });
     svg.addEventListener("click", function (e) {
+      var mk = e.target.closest ? e.target.closest(".x-hz__m") : null;
+      if (mk) { var it = hzFind(mk.getAttribute("data-id")); hotM = null; hide(); if (it) hzSelect(it, true); return; }
       var p = e.target.closest ? e.target.closest(".x-us__s") : null;
       if (p) { hide(); usSelect(p.__st, true); }
     });
@@ -1483,6 +1515,269 @@
     }
     return nw;
   }
+
+  /* ---- Domestic hazard layers: USGS earthquakes and NIFC wildfires (live in the browser), FAA airport delays (baked) ---- */
+  var EQ_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson";
+  var EQ_PAGE = "https://earthquake.usgs.gov/earthquakes/map/";
+  var FIRE_URL = "https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Incident_Locations_Current/FeatureServer/0/query?" + [
+    "where=" + encodeURIComponent("IncidentTypeCategory='WF' AND IncidentSize>=100 AND (PercentContained IS NULL OR PercentContained<100)"),
+    "outFields=" + encodeURIComponent("IncidentName,IncidentSize,PercentContained,POOState,POOCounty,FireDiscoveryDateTime,ModifiedOnDateTime_dt,UniqueFireIdentifier"),
+    "orderByFields=" + encodeURIComponent("IncidentSize DESC"), "resultRecordCount=500", "f=geojson"].join("&");
+  var FIRE_PAGE = "https://data-nifc.opendata.arcgis.com/datasets/nifc::current-wildland-fire-incident-locations/about";
+  var FAA_PAGE = "https://nasstatus.faa.gov/";
+  var HZ = { eq: null, fire: null, air: null }, hzP = {}, hzErr = {};
+  var LAYERS = { wx: true, eq: false, fire: false, air: false };
+  var HZNAME = { eq: "Earthquakes", fire: "Wildfires", air: "Airport delays" };
+  var AIRK = { closure: 4, stop: 3, gdp: 2, delay: 1 };
+  var STLONG = STATES.slice().sort(function (p, q) { return q.name.length - p.name.length; });
+  var usSvg = null, hzSel = null;
+  function fmtN(n) { try { return Math.round(n).toLocaleString("en-US"); } catch (x) { return String(Math.round(n)); } }
+  function inUS(lon, lat) { return lat > 17 && lat < 72 && (lon < -64 || lon > 170); }
+  function placeState(place, lon, lat) {
+    if (!inUS(lon, lat)) return null;
+    var m = /,\s*([A-Za-z .]+)$/.exec(place || "");
+    if (m) {
+      var t = m[1].trim();
+      if (/^[A-Z]{2}$/.test(t)) return stBy[t] || null;
+      var k = norm(t);
+      for (var i = 0; i < STATES.length; i++) if (STATES[i].key === k) return STATES[i];
+    }
+    for (var j = 0; j < STLONG.length; j++) if (new RegExp("\\b" + STLONG[j].name + "\\b").test(place || "")) return STLONG[j];
+    return null;
+  }
+  function fetchJSON(u) { return fetch(u, { mode: "cors" }).then(function (r) { if (!r.ok) throw new Error(u.split("?")[0] + " " + r.status); return r.json(); }); }
+  function parseEq(d) {
+    var items = [];
+    (d.features || []).forEach(function (f) {
+      var p = f.properties || {}, c = (f.geometry || {}).coordinates || [];
+      if (typeof p.mag !== "number" || p.mag < 2.5 || c.length < 2) return;
+      var st = placeState(p.place, c[0], c[1]); if (!st) return;
+      var when = new Date(p.time), place = p.place || "Location not given", mag = p.mag.toFixed(1);
+      items.push({ L: "eq", id: "eq:" + (f.id || items.length), lon: c[0], lat: c[1], st: st, v: p.mag,
+        kick: "Earthquake", title: "M" + mag + ", " + place, short: "M" + mag + " earthquake",
+        line: "Magnitude " + mag + ", " + fmtTime(when),
+        facts: [["Magnitude", mag + (p.magType ? " (" + p.magType + ")" : "")], ["Location", place], ["Time", fmtTime(when)],
+          ["Depth", typeof c[2] === "number" ? c[2].toFixed(1) + " km" : "Not given"], ["Review status", p.status === "reviewed" ? "Reviewed by a seismologist" : "Automatic, not yet reviewed"]],
+        link: /^https:\/\/earthquake\.usgs\.gov\//.test(p.url || "") ? p.url : EQ_PAGE, linkText: "USGS event page", place: place });
+    });
+    items.sort(function (p, q) { return q.v - p.v; });
+    return { items: items, at: new Date(), meta: (d.metadata || {}) };
+  }
+  function parseFire(d) {
+    var items = [];
+    (d.features || []).forEach(function (f, i) {
+      var p = f.properties || {}, c = (f.geometry || {}).coordinates || [];
+      if (c.length < 2) return;
+      var code = String(p.POOState || "").replace(/^US-/, ""), st = stBy[code] || null;
+      var name = String(p.IncidentName || "Unnamed").trim(), acres = +p.IncidentSize || 0;
+      var pc = p.PercentContained == null ? null : +p.PercentContained;
+      var short = /\bfire\b|\bcomplex\b/i.test(name) ? name : name + " incident";
+      var disc = p.FireDiscoveryDateTime ? new Date(p.FireDiscoveryDateTime) : null, mod = p.ModifiedOnDateTime_dt ? new Date(p.ModifiedOnDateTime_dt) : null;
+      var where = (p.POOCounty ? p.POOCounty + " County, " : "") + (st ? st.name : code || "State not given");
+      items.push({ L: "fire", id: "fire:" + (p.UniqueFireIdentifier || i), lon: c[0], lat: c[1], st: st, v: acres,
+        kick: "Wildfire", title: name, short: short, place: short + ", " + (st ? st.name : code),
+        line: fmtN(acres) + " acres, " + (pc == null ? "containment not reported" : pc + "% contained"),
+        facts: [["Size", fmtN(acres) + " acres"], ["Contained", pc == null ? "Not reported" : pc + "%"], ["Location", where],
+          ["Discovered", disc && !isNaN(disc) ? MON[disc.getMonth()] + " " + disc.getDate() + ", " + disc.getFullYear() : "Not given"],
+          ["Record updated", mod && !isNaN(mod) ? fmtTime(mod) : "Not given"]],
+        link: FIRE_PAGE, linkText: "NIFC incident data" });
+    });
+    items.sort(function (p, q) { return q.v - p.v; });
+    return { items: items, at: new Date() };
+  }
+  function parseAir(d) {
+    var f = (d && d.faa) || {}, items = [];
+    (f.airports || []).forEach(function (a) {
+      var st = stBy[a.state] || null, evs = a.events || [], top = evs[0] || {};
+      var facts = [];
+      evs.forEach(function (e) {
+        facts.push(["Type", e.label + (e.dir ? ", " + e.dir.toLowerCase() + "s" : "")]);
+        if (e.reason) facts.push(["Reason", e.reason]);
+        if (e.avg) facts.push(["Average delay", e.avg]);
+        if (e.min && e.max) facts.push(["Delay range", e.min + " to " + e.max]);
+        else if (e.max) facts.push(["Maximum delay", e.max]);
+        if (e.trend) facts.push(["Trend", e.trend]);
+        if (e.end) facts.push(["Expected end", e.end]);
+        if (e.reopen) facts.push(["Expected to reopen", e.reopen.replace(/\.$/, "")]);
+      });
+      var nm = a.name || a.code;
+      items.push({ L: "air", id: "air:" + a.code, lon: a.lon, lat: a.lat, st: st, v: AIRK[a.kind] || 1, kind: a.kind, code: a.code,
+        kick: "Airport delay", title: a.code + ", " + nm, short: a.code + " " + (top.label || "delay").toLowerCase(), place: a.code + " (" + nm + ")",
+        line: (top.label || "Delay") + (top.avg ? ", average " + top.avg : top.max ? ", up to " + top.max : ""),
+        facts: [["Airport", nm + (a.city ? ", " + a.city : "") + (a.state ? ", " + a.state : "")]].concat(facts),
+        link: FAA_PAGE, linkText: "FAA airport status", mapped: typeof a.lat === "number" && typeof a.lon === "number" });
+    });
+    items.sort(function (p, q) { return q.v - p.v || (p.code < q.code ? -1 : 1); });
+    var asOf = f.as_of ? new Date(f.as_of) : null;
+    return { items: items, at: new Date(), asOf: asOf && !isNaN(asOf) ? asOf : null };
+  }
+  function getHz(k) {
+    if (HZ[k] && Date.now() - HZ[k].at < 600000) return Promise.resolve(HZ[k]);
+    if (hzP[k]) return hzP[k];
+    var p = k === "eq" ? fetchJSON(EQ_URL).then(parseEq) : k === "fire" ? fetchJSON(FIRE_URL).then(function (d) {
+      if (d && d.error) throw new Error("NIFC " + (d.error.message || "error")); return parseFire(d); }) : getJSON("hazards.json").then(parseAir);
+    hzP[k] = p.then(function (d) { HZ[k] = d; hzErr[k] = false; hzP[k] = null; return d; },
+      function (e) { hzErr[k] = true; hzP[k] = null; if (window.console) console.warn(e); throw e; });
+    return hzP[k];
+  }
+  function settle(ps) { return Promise.all(ps.map(function (p) { return p.then(function (v) { return v; }, function () { return null; }); })); }
+  function hzAll() { return settle([getHz("eq"), getHz("fire"), getHz("air")]); }
+
+  /* hazards inside one state, for the state card and the Trip Risk Snapshot */
+  function hzInState(code) {
+    var out = [];
+    function of(k) { return HZ[k] ? HZ[k].items.filter(function (x) { return x.st && x.st.code === code; }) : []; }
+    var q = of("eq"), f = of("fire"), a = of("air");
+    if (q.length) out.push({ k: "eq", t: "Earthquakes, past day: " + q.length + ", largest M" + q[0].v.toFixed(1) + " (" + q[0].place + ")" });
+    if (f.length) out.push({ k: "fire", t: "Wildfires over 100 acres: " + f.length + ", largest: " + f[0].short + " (" + f[0].line + ")" });
+    if (a.length) out.push({ k: "air", t: "Airport delays: " + a.slice(0, 3).map(function (x) { return x.code + " " + x.line.charAt(0).toLowerCase() + x.line.slice(1); }).join("; ") + (a.length > 3 ? "; and " + (a.length - 3) + " more" : "") });
+    return out;
+  }
+  function hzFill(ul, code) {
+    ul.textContent = "";
+    var lines = hzInState(code);
+    lines.forEach(function (l) {
+      var li = el("li"), i = el("i", "x-hz__k x-hz__k--" + l.k); i.setAttribute("aria-hidden", "true"); li.appendChild(i);
+      li.appendChild(el("span", null, l.t)); ul.appendChild(li);
+    });
+    ul.hidden = !lines.length;
+    return lines;
+  }
+  function hzSuffix(code) {
+    var lines = hzInState(code);
+    return lines.length ? "\nOther live hazards at request time:\n" + lines.map(function (l) { return "- " + l.t; }).join("\n") : "";
+  }
+
+  /* drawing */
+  function usXY(it) {
+    if (typeof it.lon !== "number" || typeof it.lat !== "number" || !it.st) return null;
+    var G = GROUPS[groupOf(it.st.fips)]; if (!G || !isFinite(G.k)) return null;
+    var lon = it.lon; if (it.st.fips === "02" && lon > 0) lon -= 360;
+    var q = G.f(lon, it.lat), x = G.ox + (q[0] - G.x0) * G.k, y = G.oy + (-q[1] - G.y0) * G.k, b = G.box;
+    if (x < b[0] - 10 || x > b[2] + 10 || y < b[1] - 10 || y > b[3] + 10) return null;
+    return [x, y];
+  }
+  function svgEl(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function hzDraw() {
+    if (!usSvg) return;
+    var old = usSvg.querySelector(".x-hz__layer"); if (old) old.parentNode.removeChild(old);
+    var top = svgEl("g", { "class": "x-hz__layer" });
+    ["fire", "eq", "air"].forEach(function (k) {
+      if (!LAYERS[k] || !HZ[k]) return;
+      var g = svgEl("g", { "class": "x-hz__g x-hz__g--" + k });
+      HZ[k].items.slice().reverse().forEach(function (it) {
+        var xy = usXY(it); it.drawn = !!xy; if (!xy) return;
+        var m = svgEl("g", { "class": "x-hz__m", "data-id": it.id, transform: "translate(" + xy[0].toFixed(1) + " " + xy[1].toFixed(1) + ")" });
+        m.appendChild(svgEl("circle", { "class": "x-hz__hit", r: 13 }));
+        if (k === "eq") m.appendChild(svgEl("circle", { "class": "x-hz__eq", r: Math.min(18, 3 + (it.v - 2.5) * 3.2).toFixed(1) }));
+        else if (k === "fire") { var s = Math.min(16, 6 + Math.max(0, Math.log(it.v / 100) / Math.LN10) * 3); m.appendChild(svgEl("path", { "class": "x-hz__fire", d: "M0 " + (-s).toFixed(1) + "L" + (s * .92).toFixed(1) + " " + (s * .7).toFixed(1) + "H" + (-s * .92).toFixed(1) + "Z" })); }
+        else m.appendChild(svgEl("rect", { "class": "x-hz__air x-hz__air--" + it.kind, x: -6.5, y: -6.5, width: 13, height: 13, rx: 3.5 }));
+        if (hzSel && hzSel.id === it.id) m.classList.add("is-sel");
+        g.appendChild(m);
+      });
+      top.appendChild(g);
+    });
+    usSvg.appendChild(top);
+  }
+  function hzList() {
+    var ul = $("x-hz-list"), det = $("x-hz-more"), n = 0; ul.textContent = "";
+    ["air", "fire", "eq"].forEach(function (k) {
+      if (!LAYERS[k] || !HZ[k]) return;
+      HZ[k].items.forEach(function (it) {
+        var li = el("li"), b = el("button"), i = el("i", k === "air" ? "x-hz__a x-hz__a--" + it.kind : "x-hz__k x-hz__k--" + k);
+        b.type = "button"; b.setAttribute("data-id", it.id); i.setAttribute("aria-hidden", "true");
+        b.appendChild(i); b.appendChild(el("span", null, it.title)); b.appendChild(el("em", null, it.L === "eq" ? it.facts[2][1] : it.line));
+        li.appendChild(b); ul.appendChild(li); n++;
+      });
+    });
+    var any = LAYERS.eq || LAYERS.fire || LAYERS.air;
+    det.hidden = !any;
+    $("x-hz-sum").textContent = n ? "List the " + n + (n === 1 ? " hazard" : " hazards") + " in the layers you turned on" : "No hazards to list in the layers you turned on";
+  }
+  function hzSource(k) {
+    var p = $("x-hz-src-" + k); if (!p) return;
+    p.textContent = "Source: ";
+    var a = el("a", null, k === "eq" ? "USGS" : k === "fire" ? "NIFC WFIGS" : "FAA NAS Status");
+    a.href = k === "eq" ? EQ_PAGE : k === "fire" ? FIRE_PAGE : FAA_PAGE; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a);
+    var d = HZ[k], t;
+    if (hzErr[k] && !d) t = ", data unavailable right now.";
+    else if (!d) t = ", loading.";
+    else if (k === "air") t = d.asOf ? ". Last change recorded " + fmtTime(d.asOf) + ". Checked about every 30 minutes." : ". Checked about every 30 minutes.";
+    else t = ", live. Fetched " + fmtTime(d.at) + ".";
+    p.appendChild(document.createTextNode(t));
+  }
+  function hzStatus() {
+    var parts = [];
+    ["eq", "fire", "air"].forEach(function (k) {
+      if (!LAYERS[k]) return;
+      var d = HZ[k];
+      if (!d) { parts.push(hzErr[k] ? HZNAME[k] + " could not load right now." : "Loading " + HZNAME[k].toLowerCase() + "."); return; }
+      var n = d.items.length;
+      parts.push(k === "eq" ? (n ? n + (n === 1 ? " earthquake" : " earthquakes") + " of magnitude 2.5 or more in the past day." : "No earthquakes of magnitude 2.5 or more in the past day.") :
+        k === "fire" ? (n ? n + (n === 1 ? " active wildfire" : " active wildfires") + " of 100 acres or more." : "No active wildfires of 100 acres or more.") :
+        (n ? n + (n === 1 ? " airport" : " airports") + " with FAA delays or closures." : "No FAA airport delays reported."));
+    });
+    $("x-hz-status").textContent = parts.join(" ");
+  }
+  function hzRefresh() {
+    ["eq", "fire", "air"].forEach(function (k) {
+      var on = LAYERS[k], lg = document.querySelector('#domestic [data-lg="' + k + '"]'); if (lg) lg.hidden = !on;
+      if (on) hzSource(k);
+    });
+    var wl = document.querySelector('#domestic [data-lg="wx"]'); if (wl) wl.hidden = !LAYERS.wx;
+    $("x-us-stage").classList.toggle("is-nowx", !LAYERS.wx);
+    if (hzSel && !LAYERS[hzSel.L]) hzClose();
+    hzDraw(); hzList(); hzStatus();
+  }
+  function hzShowLayer(k) {
+    hzRefresh();
+    getHz(k).then(hzRefresh, hzRefresh);
+  }
+  [].forEach.call(document.querySelectorAll("#domestic .x-hz__chip"), function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-layer"), on = b.getAttribute("aria-pressed") !== "true";
+      b.setAttribute("aria-pressed", on ? "true" : "false"); LAYERS[k] = on;
+      if (k === "wx" || !on) hzRefresh(); else hzShowLayer(k);
+    });
+  });
+
+  /* hazard card */
+  var hzCard = $("x-hz-card");
+  function hzSelect(it, scroll) {
+    hzSel = it;
+    $("x-hz-k").textContent = it.kick;
+    $("x-hz-name").textContent = it.title;
+    $("x-hz-date").textContent = it.L === "air" ? (HZ.air && HZ.air.asOf ? "FAA status, last change recorded " + fmtTime(HZ.air.asOf) + ". Delays change by the minute." : "FAA status. Delays change by the minute.") :
+      it.L === "eq" ? "USGS, live. Fetched " + fmtTime(HZ.eq.at) + "." : "NIFC, live. Fetched " + fmtTime(HZ.fire.at) + ". Reported by the agencies on the incident.";
+    var ul = $("x-hz-facts"); ul.textContent = "";
+    it.facts.forEach(function (f) { var li = el("li"); li.appendChild(el("b", null, f[0])); li.appendChild(el("span", null, f[1])); ul.appendChild(li); });
+    var req = $("x-hz-req");
+    req.setAttribute("data-req-subject", "Brief request: " + it.place + " hazard");
+    req.setAttribute("data-req-summary", "Request: Travel or event brief\nHazard: " + it.kick + ", " + it.title + "\n" +
+      it.facts.map(function (f) { return f[0] + ": " + f[1]; }).join("\n") + "\nSource: " + it.linkText + " (" + it.link + ")");
+    var off = $("x-hz-off"); off.href = it.link; off.textContent = it.linkText;
+    usCard.hidden = true;
+    hzCard.hidden = false;
+    if (usSvg) [].forEach.call(usSvg.querySelectorAll(".x-hz__m"), function (m) { m.classList.toggle("is-sel", m.getAttribute("data-id") === it.id); if (m.getAttribute("data-id") === it.id) m.parentNode.appendChild(m); });
+    if (scroll && hzCard.getBoundingClientRect) {
+      var rc = hzCard.getBoundingClientRect();
+      if (rc.top < 0 || rc.bottom > (window.innerHeight || 800)) hzCard.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
+  }
+  function hzClose() {
+    hzCard.hidden = true; hzSel = null;
+    if (usSvg) [].forEach.call(usSvg.querySelectorAll(".x-hz__m.is-sel"), function (m) { m.classList.remove("is-sel"); });
+  }
+  function hzFind(id) {
+    var out = null;
+    ["eq", "fire", "air"].forEach(function (k) { if (HZ[k]) HZ[k].items.forEach(function (x) { if (x.id === id) out = x; }); });
+    return out;
+  }
+  $("x-hz-close").addEventListener("click", hzClose);
+  $("x-hz-list").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-id]"); if (!b) return;
+    var it = hzFind(b.getAttribute("data-id")); if (it) hzSelect(it, true);
+  });
 
   /* Global / Domestic toggle */
   var TXT = {
