@@ -2,7 +2,8 @@
 """Build advisories.json for the MXSG preview map from the U.S. State Department Travel Advisory RSS feed.
 
 Usage:  python3 build_advisories.py            (writes advisories.json next to this file)
-Then commit and push data/advisories.json. Standard library only.
+Then commit and push data/advisories.json. Standard library only. The file is rewritten only when an
+advisory changed (the daily GitHub Action in .github/workflows/refresh-advisories.yml runs this).
 """
 import json, os, re, sys, time, urllib.request, datetime, email.utils
 import xml.etree.ElementTree as ET
@@ -110,10 +111,22 @@ def main():
         "no_advisory": NO_ADVISORY,
         "countries": countries,
     }
-    with open(OUT, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    if len(countries) < 150:
+        print(f"only {len(countries)} destinations parsed; feed looks incomplete, advisories.json left as is")
+        return 1
+    try:  # keep the file (and its date) when nothing in the feed changed, so the daily job only commits real changes
+        with open(OUT, encoding="utf-8") as f:
+            old = json.load(f)
+        same = old.get("countries") == countries
+    except Exception:
+        same = False
+    if same:
+        print("no advisory changes; advisories.json left as is")
+    else:
+        with open(OUT, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     counts = {k: sum(1 for c in countries if c["level"] == k) for k in LABELS}
-    print(f"wrote {OUT}: {len(countries)} destinations; by level {counts}")
+    print(f"{len(countries)} destinations; by level {counts}")
     print("unparsed feed items:", bad or "none")
     print("advisories too small for the 110m map (picker only):", ", ".join(no_geo) or "none")
     missing = check_geometry(countries)

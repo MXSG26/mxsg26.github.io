@@ -112,6 +112,18 @@
             </ul></div>
           </div>
 
+          <div class="x-trust">
+            <div class="x-wrap">
+              <ul class="x-trust__l" aria-label="Registration and standards">
+                <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1.5l5.5 2v4c0 3.4-2.3 5.9-5.5 7-3.2-1.1-5.5-3.6-5.5-7v-4z"/><path d="M5.5 8l1.8 1.8 3.2-3.3"/></svg>SAM.gov registered</li>
+                <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M5 6h6M5 8.5h6M5 11h3.5"/></svg>D-U-N-S 150021808</li>
+                <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14M8 2C6.2 3.7 5.3 5.7 5.3 8s.9 4.3 2.7 6"/></svg><span class="x-tip" tabindex="0" aria-describedby="x-tip-iso3">ISO 31030 aligned<span class="x-tip__b" role="tooltip" id="x-tip-iso3"><b>ISO 31030</b> The international standard for travel risk management. Our briefs and records follow it.</span></span></li>
+                <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="5" r="2.75"/><path d="M2.75 14c.6-2.8 2.7-4.5 5.25-4.5s4.65 1.7 5.25 4.5"/></svg>Practitioner-led</li>
+                <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4L14 14"/></svg><span class="x-tip" tabindex="0" aria-describedby="x-tip-osint3">Open-source, lawful collection<span class="x-tip__b" role="tooltip" id="x-tip-osint3"><b>OSINT</b> Open-source intelligence: information gathered lawfully from public sources.</span></span></li>
+              </ul>
+            </div>
+          </div>
+
           <section class="x-sec x-dark" aria-labelledby="x-why">
             <div class="x-wrap">
               <div class="x-head x-reveal">
@@ -452,8 +464,13 @@
               <div class="x-head x-reveal">
                 <p class="x-eyebrow">Live advisory data</p>
                 <h2 class="x-h2" id="x-adv-title">The global advisory picture.</h2>
-                <p class="x-lede">Every country shaded by its current U.S. State Department Travel Advisory level. Hover or tap a country, or search for one below.</p>
+                <p class="x-lede" id="x-adv-lede">Every country shaded by its current U.S. State Department Travel Advisory level. Hover or tap a country, or search for one below.</p>
+                <div class="x-advtog" role="group" aria-label="Map view">
+                  <button type="button" class="x-advtog__b" id="x-advtog-g" aria-pressed="true" aria-controls="x-adv-global"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c1.8 1.7 2.7 3.7 2.7 6S9.8 12.3 8 14M8 2C6.2 3.7 5.3 5.7 5.3 8s.9 4.3 2.7 6"/></svg>Global</button>
+                  <button type="button" class="x-advtog__b" id="x-advtog-d" aria-pressed="false" aria-controls="domestic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 14.5s4.5-4.2 4.5-8a4.5 4.5 0 0 0-9 0c0 3.8 4.5 8 4.5 8z"/><circle cx="8" cy="6.5" r="1.6"/></svg>Domestic</button>
+                </div>
               </div>
+              <div class="x-adv-pane" id="x-adv-global">
               <div class="x-adv">
                 <div class="x-adv__map x-glass">
                   <div class="x-adv__stage" id="x-adv-stage">
@@ -484,20 +501,61 @@
                 </ul>
                 <p class="x-adv__src" id="x-adv-src">Source: U.S. Department of State</p>
               </div>
+              </div>
+              <div class="x-adv-pane" id="domestic" hidden>
+                <div class="x-adv">
+                  <div class="x-adv__map x-glass">
+                    <div class="x-adv__stage x-us__stage" id="x-us-stage">
+                      <p class="x-adv__msg" id="x-us-msg">Live National Weather Service alerts load when you open this view.</p>
+                    </div>
+                    <div class="x-adv__tip" id="x-us-tip" aria-hidden="true" hidden></div>
+                  </div>
+                  <div class="x-adv__card x-glass" id="x-us-card" role="region" aria-label="State alerts" aria-live="polite" hidden>
+                    <button type="button" class="x-wcard__x" id="x-us-close" aria-label="Close state alerts">×</button>
+                    <p class="x-adv__k">Active weather and hazard alerts</p>
+                    <h3 id="x-us-name"></h3>
+                    <span class="x-band" id="x-us-band"><i aria-hidden="true"></i><em></em></span>
+                    <p class="x-adv__date" id="x-us-date"></p>
+                    <ul class="x-adv__parts x-us__ev" id="x-us-ev" hidden></ul>
+                    <div class="x-adv__acts">
+                      <a class="x-btn x-btn--blue" id="x-us-req" href="https://www.momentumxsg.com/contact" target="_blank" rel="noopener" data-req data-req-subject="Domestic brief request" data-req-summary="Request: Domestic event or travel brief">Request an event or travel brief</a>
+                      <a class="x-more" id="x-us-off" href="https://www.weather.gov/alerts" target="_blank" rel="noopener">NWS alerts</a>
+                    </div>
+                  </div>
+                  <p class="x-adv__empty">Select a state on the map or in the search to see its active alerts.</p>
+                </div>
+                <div class="x-adv__foot">
+                  <ul class="x-adv__legend" aria-label="Highest alert severity in the state">
+                    <li><i class="x-lv4" aria-hidden="true"></i><b>Extreme</b></li>
+                    <li><i class="x-lv3" aria-hidden="true"></i><b>Severe</b></li>
+                    <li><i class="x-lv2" aria-hidden="true"></i><b>Moderate</b></li>
+                    <li><i class="x-lv1" aria-hidden="true"></i><b>Minor</b></li>
+                    <li><i class="x-lv0" aria-hidden="true"></i><b>None active</b></li>
+                  </ul>
+                  <p class="x-adv__src" id="x-us-src">Source: National Weather Service, live</p>
+                </div>
+                <p class="x-us__note">Color shows the most severe active alert in each state. A deeper shade means more alerts. Land alerts only; marine zone alerts are not counted.</p>
+              </div>
               <div class="x-adv__row">
-                <div class="x-adv__pick x-glass">
+                <div class="x-adv__pick x-glass" id="x-adv-pick">
                   <label class="x-adv__lbl" for="x-adv-q">Find a country</label>
                   <input type="search" id="x-adv-q" class="x-adv__in" placeholder="Type a country name" autocomplete="off" spellcheck="false" aria-describedby="x-adv-count" aria-controls="x-adv-list" />
                   <p class="x-adv__count" id="x-adv-count" aria-live="polite"></p>
                   <ul class="x-adv__list" id="x-adv-list" aria-label="Countries"></ul>
+                </div>
+                <div class="x-adv__pick x-glass" id="x-us-pick" hidden>
+                  <label class="x-adv__lbl" for="x-us-q">Find a state</label>
+                  <input type="search" id="x-us-q" class="x-adv__in" placeholder="Type a state name" autocomplete="off" spellcheck="false" aria-describedby="x-us-count" aria-controls="x-us-list" />
+                  <p class="x-adv__count" id="x-us-count" aria-live="polite"></p>
+                  <ul class="x-adv__list" id="x-us-list" aria-label="States"></ul>
                 </div>
                 <form class="x-snap x-glass" id="x-snap" novalidate aria-labelledby="x-snap-title">
                   <p class="x-adv__k">Free</p>
                   <h3 id="x-snap-title">Trip Risk Snapshot</h3>
                   <p class="x-snap__lede">Tell us where and when. Your snapshot is shown instantly. Request the full brief to reach an analyst.</p>
                   <div class="x-snap__f">
-                    <label for="x-snap-c">Destination country</label>
-                    <input type="text" id="x-snap-c" class="x-adv__in" list="x-snap-dl" autocomplete="off" required aria-describedby="x-snap-c-e" />
+                    <label for="x-snap-c">Destination country or U.S. state</label>
+                    <input type="text" id="x-snap-c" class="x-adv__in" list="x-snap-dl" placeholder="Japan, or Texas, USA" autocomplete="off" required aria-describedby="x-snap-c-e" />
                     <datalist id="x-snap-dl"></datalist>
                     <p class="x-snap__err" id="x-snap-c-e"></p>
                   </div>
@@ -534,6 +592,7 @@
                     <h4 id="x-snap-rname"></h4>
                     <span class="x-band" id="x-snap-band"><i aria-hidden="true"></i><em></em></span>
                     <p class="x-adv__date" id="x-snap-date"></p>
+                    <ul class="x-adv__parts x-us__ev" id="x-snap-ev" hidden></ul>
                     <p class="x-snap__h">What we'd look at</p>
                     <ul class="x-wbrief x-snap__l" id="x-snap-lines"></ul>
                     <div class="x-adv__acts">
@@ -543,6 +602,100 @@
                   </div>
                   <p class="x-snap__note">No backend: nothing is stored or emailed by the snapshot itself.</p>
                 </form>
+              </div>
+            </div>
+          </section>
+
+          <section class="x-sec x-iw-sec" id="indicators" aria-labelledby="x-iw-title">
+            <div class="x-wrap">
+              <div class="x-head x-reveal">
+                <p class="x-eyebrow">Tradecraft</p>
+                <h2 class="x-h2" id="x-iw-title">Indicators and warnings.</h2>
+                <p class="x-lede">Indicators are the dated, sourced precursor signs that come before an incident. Every MXSG product tracks them.</p>
+              </div>
+              <div class="x-iw x-glass x-reveal" id="x-iw">
+                <div class="x-iw__top">
+                  <div>
+                    <p class="x-adv__k">Sample board. Fictional scenario.</p>
+                    <h3 class="x-iw__h">Corporate leadership summit, U.S. host city</h3>
+                    <p class="x-iw__meta">Three-day summit, Apr 24 to 26, about 1,200 attendees. Board as of Apr 20. Sources graded with the <span class="x-tip" tabindex="0" aria-describedby="x-tip-iwadm">Admiralty system<span class="x-tip__b" role="tooltip" id="x-tip-iwadm"><b>Admiralty grading</b> The letter rates how reliable the source is, from A (completely reliable) to F (cannot be judged). The number rates how credible the information is, from 1 (confirmed) to 6 (cannot be judged).</span></span>.</p>
+                  </div>
+                  <div class="x-iw__meter" role="img" aria-label="Overall picture: 3 of 5, moderate, trending up">
+                    <p class="x-iw__mk">Overall trend</p>
+                    <div class="x-iw__bar" aria-hidden="true"><i></i><i></i><i class="is-on"></i><i></i><i></i></div>
+                    <p class="x-iw__mv"><b>3 MODERATE</b><span class="x-iw__tr x-iw__tr--up"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5l7.5-7.5M5 3h5.5v5.5"/></svg>Rising</span></p>
+                  </div>
+                </div>
+                <ol class="x-iw__tl" aria-label="When each indicator was first seen">
+                  <li class="x-iw__dot x-iw__dot--up" style="--x:8.7%;--i:0" data-trend="rising" data-grade="A"><b>I1</b><span>Apr 3</span></li><li class="x-iw__dot x-iw__dot--up" style="--x:30.4%;--i:1" data-trend="rising" data-grade="C"><b>I2</b><span>Apr 8</span></li><li class="x-iw__dot x-iw__dot--flat" style="--x:39.1%;--i:2" data-trend="steady" data-grade="B"><b>I3</b><span>Apr 10</span></li><li class="x-iw__dot x-iw__dot--flat" style="--x:52.2%;--i:3" data-trend="steady" data-grade="A"><b>I4</b><span>Apr 13</span></li><li class="x-iw__dot x-iw__dot--up" style="--x:65.2%;--i:4" data-trend="rising" data-grade="B"><b>I5</b><span>Apr 16</span></li><li class="x-iw__dot x-iw__dot--down" style="--x:78.3%;--i:5" data-trend="falling" data-grade="C"><b>I6</b><span>Apr 19</span></li>
+                  <li class="x-iw__dot x-iw__dot--now" style="--x:82.6%;--i:6"><b>Now</b><span>Apr 20</span></li>
+                  <li class="x-iw__dot x-iw__dot--ev" style="--x:100%;--i:7"><b>Summit</b><span>Apr 24</span></li>
+                </ol>
+                <div class="x-iw__chips" role="group" aria-label="Filter indicators">
+                  <button type="button" class="x-chipb" data-f="all" aria-pressed="true">All</button>
+                  <button type="button" class="x-chipb" data-f="rising" aria-pressed="false">Rising</button>
+                  <button type="button" class="x-chipb" data-f="steady" aria-pressed="false">Steady</button>
+                  <button type="button" class="x-chipb" data-f="falling" aria-pressed="false">Falling</button>
+                  <button type="button" class="x-chipb" data-f="AB" aria-pressed="false">Grade A or B</button>
+                  <button type="button" class="x-chipb" data-f="C" aria-pressed="false">Grade C</button>
+                </div>
+                <p class="x-iw__count" id="x-iw-count" aria-live="polite">Showing 6 of 6 indicators</p>
+                <div class="x-iw__head" aria-hidden="true"><span>First seen</span><span>Indicator</span><span>Source type</span><span>Grade</span><span>Trend</span></div>
+                <ol class="x-iw__rows" id="x-iw-rows">
+                    <li class="x-iw__row" data-trend="rising" data-grade="A">
+                      <p class="x-iw__date"><span class="x-iw__n">I1</span><span>Apr 3</span></p>
+                      <div class="x-iw__main"><p class="x-iw__txt">Permit filed for a march whose route passes the venue’s main entrance on the summit’s opening morning.</p><p class="x-iw__pts"><b>Points to</b>Crowds and blocked access at arrival</p></div>
+                      <p class="x-iw__src"><span class="x-iw__lab">Source</span>Permit filing</p>
+                      <p class="x-iw__gr"><span class="x-iw__lab">Grade</span><span class="x-tip x-iw__grade" tabindex="0" aria-describedby="x-tip-iw1">A1<span class="x-tip__b" role="tooltip" id="x-tip-iw1"><b>Admiralty A1</b> A: completely reliable source. 1: confirmed by other sources.</span></span></p>
+                      <p class="x-iw__tr x-iw__tr--up"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5l7.5-7.5M5 3h5.5v5.5"/></svg>Rising</p>
+                    </li>
+                    <li class="x-iw__row" data-trend="rising" data-grade="C">
+                      <p class="x-iw__date"><span class="x-iw__n">I2</span><span>Apr 8</span></p>
+                      <div class="x-iw__main"><p class="x-iw__txt">Public social post urges supporters to “greet the delegates” at the venue. Reshared about 400 times in two days.</p><p class="x-iw__pts"><b>Points to</b>Demonstrators at entrances and harassment of attendees</p></div>
+                      <p class="x-iw__src"><span class="x-iw__lab">Source</span>Public social post</p>
+                      <p class="x-iw__gr"><span class="x-iw__lab">Grade</span><span class="x-tip x-iw__grade" tabindex="0" aria-describedby="x-tip-iw2">C3<span class="x-tip__b" role="tooltip" id="x-tip-iw2"><b>Admiralty C3</b> C: fairly reliable source. 3: possibly true.</span></span></p>
+                      <p class="x-iw__tr x-iw__tr--up"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5l7.5-7.5M5 3h5.5v5.5"/></svg>Rising</p>
+                    </li>
+                    <li class="x-iw__row" data-trend="steady" data-grade="B">
+                      <p class="x-iw__date"><span class="x-iw__n">I3</span><span>Apr 10</span></p>
+                      <div class="x-iw__main"><p class="x-iw__txt">Two weeks of lane closures announced on the main road between the airport and the venue district.</p><p class="x-iw__pts"><b>Points to</b>Longer transfer times; alternate routes needed</p></div>
+                      <p class="x-iw__src"><span class="x-iw__lab">Source</span>Local news</p>
+                      <p class="x-iw__gr"><span class="x-iw__lab">Grade</span><span class="x-tip x-iw__grade" tabindex="0" aria-describedby="x-tip-iw3">B2<span class="x-tip__b" role="tooltip" id="x-tip-iw3"><b>Admiralty B2</b> B: usually reliable source. 2: probably true.</span></span></p>
+                      <p class="x-iw__tr x-iw__tr--flat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7h10M8 3.5L11.5 7 8 10.5"/></svg>Steady</p>
+                    </li>
+                    <li class="x-iw__row" data-trend="steady" data-grade="A">
+                      <p class="x-iw__date"><span class="x-iw__n">I4</span><span>Apr 13</span></p>
+                      <div class="x-iw__main"><p class="x-iw__txt">Police advisory notes a rise in vehicle break-ins at hotel garages near the venue.</p><p class="x-iw__pts"><b>Points to</b>Property crime against attendees; secure parking</p></div>
+                      <p class="x-iw__src"><span class="x-iw__lab">Source</span>Police advisory</p>
+                      <p class="x-iw__gr"><span class="x-iw__lab">Grade</span><span class="x-tip x-iw__grade" tabindex="0" aria-describedby="x-tip-iw4">A2<span class="x-tip__b" role="tooltip" id="x-tip-iw4"><b>Admiralty A2</b> A: completely reliable source. 2: probably true.</span></span></p>
+                      <p class="x-iw__tr x-iw__tr--flat"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1.5 7h10M8 3.5L11.5 7 8 10.5"/></svg>Steady</p>
+                    </li>
+                    <li class="x-iw__row" data-trend="rising" data-grade="B">
+                      <p class="x-iw__date"><span class="x-iw__n">I5</span><span>Apr 16</span></p>
+                      <div class="x-iw__main"><p class="x-iw__txt">Hotel workers’ union schedules a strike authorization vote for summit week.</p><p class="x-iw__pts"><b>Points to</b>Picket lines and reduced service at the headline hotel</p></div>
+                      <p class="x-iw__src"><span class="x-iw__lab">Source</span>Union public notice</p>
+                      <p class="x-iw__gr"><span class="x-iw__lab">Grade</span><span class="x-tip x-iw__grade" tabindex="0" aria-describedby="x-tip-iw5">B3<span class="x-tip__b" role="tooltip" id="x-tip-iw5"><b>Admiralty B3</b> B: usually reliable source. 3: possibly true.</span></span></p>
+                      <p class="x-iw__tr x-iw__tr--up"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5l7.5-7.5M5 3h5.5v5.5"/></svg>Rising</p>
+                    </li>
+                    <li class="x-iw__row" data-trend="falling" data-grade="C">
+                      <p class="x-iw__date"><span class="x-iw__n">I6</span><span>Apr 19</span></p>
+                      <div class="x-iw__main"><p class="x-iw__txt">Counterfeit session passes listed on two resale sites. Most listings have since been removed.</p><p class="x-iw__pts"><b>Points to</b>Credential fraud and unvetted access</p></div>
+                      <p class="x-iw__src"><span class="x-iw__lab">Source</span>Open web monitoring</p>
+                      <p class="x-iw__gr"><span class="x-iw__lab">Grade</span><span class="x-tip x-iw__grade" tabindex="0" aria-describedby="x-tip-iw6">C2<span class="x-tip__b" role="tooltip" id="x-tip-iw6"><b>Admiralty C2</b> C: fairly reliable source. 2: probably true.</span></span></p>
+                      <p class="x-iw__tr x-iw__tr--down"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3.5l7.5 7.5M10.5 5.5V11H5"/></svg>Falling</p>
+                    </li>
+                </ol>
+                <div class="x-iw__foot">
+                  <div class="x-iw__next">
+                    <p class="x-snap__h">Next to watch</p>
+                    <ul class="x-wbrief x-snap__l">
+                      <li>City decision on the final march route, expected Apr 21</li>
+                      <li>Result of the hotel workers’ strike vote, Apr 22</li>
+                      <li>Volume of public posts naming the venue in the final 72 hours</li>
+                    </ul>
+                  </div>
+                  <a class="x-btn x-btn--blue" href="https://www.momentumxsg.com/contact" target="_blank" rel="noopener" data-req data-req-subject="Indicators and warnings brief request" data-req-summary="Request: Indicators and warnings brief">Request an indicators brief</a>
+                </div>
               </div>
             </div>
           </section>
@@ -596,6 +749,24 @@
             </div>
           </section>
 
+          <section class="x-sec x-lt-sec" id="latest" aria-labelledby="x-lt-title">
+            <div class="x-wrap">
+              <article class="x-lt x-glass x-reveal" id="x-lt">
+                <div class="x-lt__img"><img id="x-lt-img" src="https://images.squarespace-cdn.com/content/v1/69b704607e6004391bcd73bb/1798416668540-WGH5V4VKMSIHRRV0TA9Z/slide1.png?format=750w" alt="" width="750" height="938" loading="lazy" decoding="async" /></div>
+                <div class="x-lt__body">
+                  <p class="x-eyebrow">Latest from the Intelligence Desk</p>
+                  <p class="x-lt__date"><time id="x-lt-date" datetime="2026-12-28">Dec 28, 2026</time></p>
+                  <h2 class="x-lt__t" id="x-lt-title">MXSG Weekly Risk Outlook | Week of December 28, 2026</h2>
+                  <p class="x-lt__ex" id="x-lt-ex">Iran-aligned Kataib Hezbollah threatened the U.S. Embassy in Baghdad before ordering fighters to stand down as mediation began, Hezbollah supporters shut the roads to Beirut airport and forced dozens of flight cancellations, and Tel Aviv saw a third week of riots with 31 police injured. El Nino rains have killed dozens in Peru and Ecuador.</p>
+                  <div class="x-adv__acts">
+                    <a class="x-btn x-btn--blue" id="x-lt-url" href="https://www.momentumxsg.com/desk/mxsg-weekly-risk-outlook-week-of-december-28-2026" target="_top">Read the Outlook</a>
+                    <a class="x-btn x-btn--ghost" href="https://www.linkedin.com/company/momentumxsg" target="_blank" rel="noopener">Get it each week</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
           <section class="x-sec" id="samples" aria-labelledby="x-smp-title">
             <div class="x-wrap">
               <div class="x-head x-reveal">
@@ -630,7 +801,7 @@
                 <li><b>Tradecraft</b>Structured analytic tradecraft and <span class="x-tip" tabindex="0" aria-describedby="x-tip-adm2">source grading<span class="x-tip__b" role="tooltip" id="x-tip-adm2"><b>Admiralty grading</b> A standard rating of how reliable a source is and how credible its information is.</span></span> on every product.</li>
                 <li><b>Sources</b><span class="x-tip" tabindex="0" aria-describedby="x-tip-osint2">Open-source<span class="x-tip__b" role="tooltip" id="x-tip-osint2"><b>OSINT</b> Open-source intelligence: information gathered lawfully from public sources.</span></span> and vetted private-sector sources only, never law enforcement or restricted government data.</li>
                 <li><b>Partnership</b>Works alongside your in-house security or intelligence team, or takes overflow.</li>
-                <li><b>Reach</b>Rooted in the Upper Midwest, supporting travel and events anywhere.</li>
+                <li><b>Reach</b>Supporting travel and events anywhere, at home and abroad.</li>
               </ul>
             </div>
           </section>
